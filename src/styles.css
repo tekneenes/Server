@@ -1312,7 +1312,7 @@ body.dev-ui .floating-quick-bar {
     padding: 12px 14px;
   }
   .story-overlay::before {
-    inset: -115px -90px -105px -90px;
+    inset: -60px -90px -55px -90px;
     background: radial-gradient(
       closest-side at 50% 50%,
       rgba(6, 11, 20, 0.90) 0%,
