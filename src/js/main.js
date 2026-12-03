@@ -1266,6 +1266,14 @@ function init() {
   function setDevUi(enabled) {
     devUiEnabled = Boolean(enabled);
     document.body.classList.toggle('dev-ui', devUiEnabled);
+    if (devUiEnabled && (window.innerWidth <= 900 || window.innerHeight <= 540)) {
+      if (krokiBody && !krokiBody.classList.contains('collapsed')) {
+        krokiBody.classList.add('collapsed');
+        btnToggleKroki?.setAttribute('aria-expanded', 'false');
+        if (btnToggleKrokiLabel) btnToggleKrokiLabel.textContent = 'Göster';
+        else if (btnToggleKroki) btnToggleKroki.textContent = 'Göster';
+      }
+    }
     syncExploreToggleBtn();
     updateHeroIntroState();
     lastBpX = NaN;
