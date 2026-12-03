@@ -202,6 +202,8 @@ function init() {
   const btnHeroStart = document.getElementById('btn-hero-start');
   const storyOverlayEl = document.getElementById('story-overlay');
   const storyBadgeEl = document.getElementById('story-badge');
+  const storyCounterEl = document.getElementById('story-counter');
+  const storyProgressFillEl = document.getElementById('story-progress-fill');
   const storyTitleEl = document.getElementById('story-title');
   const storyBodyEl = document.getElementById('story-body');
   const storyActionsEl = document.getElementById('story-actions');
@@ -273,18 +275,18 @@ function init() {
     {
       id: 'campus-tier3',
       min: 0.02,
-      max: 0.074,
+      max: 0.075,
       pos: 'bottom-right',
       badge: '01 · TEMEL KAVRAMLAR',
       title: 'Veri Merkezi ve Tier III Nedir?',
       points: [
         {
           label: 'Veri Merkezi Nedir?',
-          text: 'Fotoğraflarımızdan banka işlemlerimize kadar tüm dijital dünyayı 7/24 barındıran, yüksek güvenlikli özel bilgisayar binalarıdır.',
+          text: 'Kullandığımız tüm uygulamaların, fotoğrafların ve banka işlemlerinin 7/24 kesintisiz çalıştığı, yüksek güvenlikli dev bilgisayar binalarıdır.',
         },
         {
-          label: 'Tier III Ne Demek?',
-          text: 'Dayanıklılık seviyesini gösterir (1’den 4’e). Tier III, bakım yapılırken bile elektrik ve soğutmanın hiç kesilmediği (%99.982 süreklilik) standarttır.',
+          label: 'Tier III Standardı Ne Sağlar?',
+          text: 'Bina içindeki bir elektrik hattına ya da soğutma ünitesine bakım yapılırken bile yedek sistemlerin devreye girip hizmeti hiç durdurmamasını (%99.982 süreklilik) garanti eder.',
         },
       ],
     },
@@ -297,8 +299,12 @@ function init() {
       title: 'İçeri Kimler Girebilir?',
       points: [
         {
-          label: 'Kimlik & Geçici Kart:',
-          text: 'Ziyaretçi ve teknisyenler önce 7/24 resepsiyonda kimlik doğrulaması yapar; yalnızca gidecekleri odaya özel süreli geçiş kartı alır.',
+          label: 'Kimlik & Randevu Kontrolü:',
+          text: 'Tesise gelen teknisyen ve ziyaretçiler önce 7/24 açık resepsiyonda kimlik doğrulaması yapar; izni olmayan hiç kimse lobi dışına çıkamaz.',
+        },
+        {
+          label: 'Süreli ve Bölgeye Özel Kart:',
+          text: 'Her kişiye yalnızca görevli olduğu odayı ve belirlenen saat aralığını açabilen akıllı geçiş kartı tanımlanır.',
         },
       ],
     },
@@ -308,11 +314,15 @@ function init() {
       max: 0.125,
       pos: 'top-right',
       badge: '03 · İZLEME BÖLGESİ',
-      title: 'Kontrol Merkezi Girişi',
+      title: 'Kontrol Merkezi (NOC) Girişi',
       points: [
         {
-          label: 'Yetkili İzleme Ekibi:',
-          text: 'Bu turnike, tesisin elektrik, soğutma ve kameralarını 7/24 izleyen operatör odasına açılır; yalnızca yetkili ekip kartıyla geçilebilir.',
+          label: '7/24 Canlı Gözetim Ekibi:',
+          text: 'Bu turnike, binanın elektriğini, soğutmasını, ağ trafiğini ve güvenlik kameralarını gece gündüz izleyen Kontrol Merkezi’ne açılır.',
+        },
+        {
+          label: 'Sadece Yetkili Operatörler:',
+          text: 'Sunucu bakımı yapan personel dahi bu bölüme geçemez; her birimin giriş yetkisi birbirinden tamamen ayrılmıştır.',
         },
       ],
     },
@@ -321,12 +331,16 @@ function init() {
       min: 0.125,
       max: 0.162,
       pos: 'top-left',
-      badge: '04 · KRİTİK BÖLGE GEÇİŞİ',
-      title: 'Çift Kapılı Güvenlik (Mantrap)',
+      badge: '04 · ÇİFT KAPILI GEÇİŞ',
+      title: 'Güvenlik Bölmesi (Mantrap)',
       points: [
         {
-          label: 'Tek Kişilik Kontrollü Geçiş:',
-          text: 'Sunucu tarafına giden asıl kapı burasıdır. Arkadaki güvenlik bölmesinde ilk kapı tamamen kilitlenmeden ikinci kapı açılmaz; içeri tek seferde sadece bir kişi girebilir.',
+          label: 'Aynı Anda Tek Kişi:',
+          text: 'Sunucu tarafına giden ana kapı tek parça değil, iki kapılı bir güvenlik bölmesidir. İlk kapı tamamen kapanıp kilitlenmeden ikinci kapı açılmaz.',
+        },
+        {
+          label: 'İzinsiz Takibi Önler:',
+          text: 'Kart okutan bir kişinin arkasından başka birinin gizlice içeri sızmasını (tailgating) fiziksel olarak imkânsız hâle getirir.',
         },
       ],
     },
@@ -335,16 +349,16 @@ function init() {
       min: 0.162,
       max: 0.183,
       pos: 'bottom-right',
-      badge: '05 · FİZİKSEL GÜVENLİK KONTROLÜ',
+      badge: '05 · FİZİKSEL GÜVENLİK',
       title: 'X-Ray Tarama & Güvenlik Kontrolü',
       points: [
         {
-          label: 'Çift Enerjili X-Ray Tarayıcı:',
-          text: 'Sunucu salonuna girecek tüm çanta, el aleti ve yedek donanımlar 140 kV X-Ray cihazından geçirilerek yasaklı materyallere karşı taranır.',
+          label: 'Çanta ve Parça Taraması:',
+          text: 'İçeri sokulacak tüm teknisyen çantaları, el aletleri ve yedek parçalar havalimanlarındaki gibi X-Ray cihazından geçirilerek tek tek kontrol edilir.',
         },
         {
-          label: 'Görevli Masası & Acil Müdahale:',
-          text: 'Güvenlik personeli giriş izinlerini ve KKD/ESD kurallarını sahada denetler; odada acil durumlar için duvar tipi CO₂ söndürücü bulunur.',
+          label: 'Sürekli Güvenlik Denetimi:',
+          text: 'Görevli masasında giriş izinleri ile koruyucu ekipman kuralları denetlenir; acil durumlara karşı yangın söndürücü hazır tutulur.',
         },
       ],
     },
@@ -353,16 +367,16 @@ function init() {
       min: 0.183,
       max: 0.203,
       pos: 'bottom-right',
-      badge: '06 · KATMANLI ERİŞİM & TARTIM',
-      title: 'İkili Tartımlı Biyometrik Kapsül',
+      badge: '06 · BİYOMETRİK KAPSÜL',
+      title: 'Tartımlı Biyometrik Güvenlik Kapsülü',
       points: [
         {
-          label: 'Kilitli Çift Kapak (Interlocking):',
-          text: 'Kapsüle aynı anda yalnızca bir kişi alınır; güvenlik tarafındaki kavisli cam tamamen kilitlenmeden sunucu salonu tarafı açılmaz.',
+          label: 'Parmak İzi + Kilitli Cam:',
+          text: 'Kapsülün içine tek seferde yalnızca bir kişi girer; biyometrik doğrulama tamamlanıp dış cam kapanmadan sunucu salonu kapısı açılmaz.',
         },
         {
-          label: 'Yük Hücreli (Load-Cell) Tartım:',
-          text: 'Zemin terazisi kişinin giriş ve çıkıştaki ağırlığını karşılaştırır; içeriden izinsiz donanım veya disk çıkarılırsa kilo farkını algılayıp çıkışı kilitler.',
+          label: 'Akıllı Ağırlık Kontrolü:',
+          text: 'Zemindeki hassas terazi kişinin giriş ve çıkıştaki kilosunu karşılaştırır; içeriden izinsiz bir disk ya da cihaz çıkarılırsa ağırlık farkını yakalayıp çıkışı kilitler.',
         },
       ],
     },
@@ -371,16 +385,16 @@ function init() {
       min: 0.203,
       max: 0.232,
       pos: 'bottom-right',
-      badge: '07 · DONANIM HAZIRLIK · NVR & LOJİSTİK',
-      title: 'SEC-NVR-01, Taşıma Arabası & Stok Rafı',
+      badge: '07 · DONANIM HAZIRLIK',
+      title: 'Kamera Kayıt Sistemi & Donanım Lojistiği',
       points: [
         {
-          label: 'SEC-NVR-01 Güvenlik Kabini:',
-          text: 'Kamera, biyometrik geçiş ve X-Ray kayıtlarının toplandığı NVR kabinidir; sunucu salonuyla tavandaki fiber kanal üzerinden haberleşir.',
+          label: 'SEC-NVR-01 Güvenlik Kaydı:',
+          text: 'Tesis genelindeki kameralar, kartlı geçişler ve X-Ray görüntüleri bu özel kabinde yedekli olarak kaydedilir.',
         },
         {
-          label: 'ESD Kaldırma Arabası & Yedek Rafı:',
-          text: 'Yeni sunucular antistatik kaldırma arabasıyla taşınır; yedek blade kasalar, platinum PSU’lar ve OM4/OS2 fiber makaraları stokta hazır bekletilir.',
+          label: 'Taşıma Arabası & Yedek Parçalar:',
+          text: 'Ağır sunucular statik elektrik korumalı kaldırma arabasıyla taşınır; yedek güç kaynakları ve fiber kablolar hemen yandaki raflarda hazır bekletilir.',
         },
       ],
     },
@@ -389,16 +403,16 @@ function init() {
       min: 0.232,
       max: 0.261,
       pos: 'bottom-right',
-      badge: '08 · DONANIM HAZIRLIK · TEST & KURULUM',
-      title: 'ESD Test Masası & TST-01 Kabini',
+      badge: '08 · TEST & ÖN KURULUM',
+      title: 'Canlı Sisteme Almadan Önce Test',
       points: [
         {
-          label: 'ESD Burn-In Test Masası:',
-          text: 'Yeni donanımların BIOS, firmware ve antistatik kontrolleri canlı salona girmeden önce ESD topraklı test tezgahında yapılır.',
+          label: 'Statik Korumalı Test Masası:',
+          text: 'Yeni gelen sunucuların yazılım güncellemeleri ve donanım kontrolleri, hassas parçalara zarar vermeyen topraklı test tezgahında yapılır.',
         },
         {
-          label: 'TST-01 Ön Kurulum Kabini:',
-          text: 'Sunucu ve ağ cihazları canlı ağa alınmadan önce TST-01 test kabininde güç, sıcaklık ve yük testinden geçirilir; onaylananlar kapsül güvenlik hattından salona taşınır.',
+          label: 'TST-01 Deneme Kabini:',
+          text: 'Her cihaz canlı ağa bağlanmadan önce bu deneme kabininde güç, sıcaklık ve performans testinden geçirilir; sorunsuz olanlar sunucu salonuna alınır.',
         },
       ],
     },
@@ -407,16 +421,16 @@ function init() {
       min: 0.261,
       max: 0.32,
       pos: 'bottom-right',
-      badge: '09 · GÜÇ ODASI · KESİNTİSİZ YEDEK',
-      title: '480V Li-Ion Akü Bankaları (BAT-A / BAT-B)',
+      badge: '09 · GÜÇ ODASI · AKÜLER',
+      title: 'Kesintisiz Dev Lityum Akü Odaları',
       points: [
         {
-          label: 'Sıfır Kesinti Köprüsü:',
-          text: 'Elektrik kesildiğinde jeneratörler çalışana kadar (ve yaklaşık 15 dakikalık tam yük otonomisi boyunca) tüm tesisi milisaniye kayıpsız taşıyan akü gruplarıdır.',
+          label: 'Elektrik Kesilince İlk Köprü:',
+          text: 'Şehir elektriği kesildiği anda dev akü grupları saniyenin binde biri bile kaybetmeden tüm binayı besler; dizel jeneratörler çalışana kadar yaklaşık 15 dakika tam yükü taşır.',
         },
         {
-          label: 'Bağımsız A/B Yedeklilik:',
-          text: 'BAT-A ve BAT-B koridorları kendi 480V DC şalter ve BMS izleme kabinleriyle ayrı çalışır; üst DC kanallardan UPS ünitelerine doğrudan enerji verir.',
+          label: 'İki Bağımsız Akü Koridoru (BAT-A / B):',
+          text: 'Aküler iki ayrı koridor hâlinde çalışır. Bir koridorda bakım yapılırken diğer koridor sistemi tek başına korumaya devam eder.',
         },
       ],
     },
@@ -425,16 +439,16 @@ function init() {
       min: 0.32,
       max: 0.344,
       pos: 'bottom-right',
-      badge: '10 · GÜÇ ODASI · N+1 UPS OMURGASI',
-      title: 'Modüler UPS-01..03 (3×500 kVA)',
+      badge: '10 · GÜÇ ODASI · UPS',
+      title: 'Kesintisiz Güç Kaynakları (3×500 kVA UPS)',
       points: [
         {
-          label: 'Online Çift Çevrim Koruma:',
-          text: 'Şebekedeki tüm voltaj dalgalanmalarını ve kesintileri filtreleyerek sunuculara %96.8 verimle tertemiz ve kararlı AC güç sağlar.',
+          label: 'Temiz ve Sabit Elektrik:',
+          text: 'Şebekedeki ani voltaj düşüşlerini veya dalgalanmaları süzerek hassas sunuculara her an tertemiz ve kararlı enerji ulaştırır.',
         },
         {
-          label: 'Tier III N+1 Yedeklilik:',
-          text: 'Üç adet 500 kVA UPS modüler yapıda çalışır; biri arızalansa veya bakıma alınsa bile kalan ikisi sunucu salonunun tam yükünü kesintisiz taşımaya devam eder.',
+          label: 'Biri Dursa da Diğerleri Yeter (N+1):',
+          text: 'Üç adet 500 kVA UPS birbirini yedekler. Bir ünite arızalansa veya bakıma alınsa bile kalan ikisi tüm sunucu salonunu rahatlıkla çalıştırır.',
         },
       ],
     },
@@ -443,16 +457,16 @@ function init() {
       min: 0.344,
       max: 0.392,
       pos: 'bottom-right',
-      badge: '11 · GÜÇ ODASI · TRANSFER & A/B HAT',
-      title: 'ATS Panoları, Bakır Busbar & Çift Besleme',
+      badge: '11 · GÜÇ ODASI · ÇİFT HAT',
+      title: 'Otomatik Transfer & Çift Enerji Hattı',
       points: [
         {
-          label: 'ATS-01 & AG Dağıtım Panoları:',
-          text: 'Dış şebeke kesildiğinde ATS-01 otomatik olarak yükü 2.5 MVA dizel jeneratörlere aktarır; AG-PANO-A/B ve BYPASS şalterleri bakımı güvenli kılar.',
+          label: 'Otomatik Jeneratör Geçişi (ATS):',
+          text: 'Uzun süreli kesintilerde akıllı transfer panosu yükü otomatik olarak dışarıdaki dev dizel jeneratörlere aktarır ve kesintisiz devamlılık sağlar.',
         },
         {
-          label: 'Feed-A & Feed-B Çift Yol (Tier III):',
-          text: 'Tavandaki kalın bakır busbar (Feed-A) ile yedek kablo tavası (Feed-B) sunucu salonuna iki ayrı yoldan gider; tek hat kapatılsa bile kabinler kapanmaz.',
+          label: 'Sunuculara İki Ayrı Yol (Feed-A & B):',
+          text: 'Tavandan giden kalın bakır baralar ve ikinci yedek hat sunuculara iki ayrı rota üzerinden ulaşır; bir hat tamamen kapatılsa bile hiçbir sunucu kapanmaz.',
         },
       ],
     },
@@ -462,15 +476,15 @@ function init() {
       max: 0.464,
       pos: 'bottom-right',
       badge: '12 · SUNUCU SALONU · AĞ & GÜVENLİK',
-      title: 'BGP İnternet, DDoS Kalkanı & 400G Omurga',
+      title: 'İnternet Girişi & Siber Saldırı Kalkanı',
       points: [
         {
-          label: 'BGP & 1.2 Tbps DDoS Koruması:',
-          text: 'Dış dünyadan çift ISP ile gelen trafik önce BGP-EDGE-01 ile yönlendirilir, ardından FW-DDOS-01 kümesinde siber saldırı ve botnet trafiğinden arındırılır.',
+          label: 'Çift İnternet & DDoS Kalkanı:',
+          text: 'Dış dünyadan gelen tüm internet trafiği iki farklı operatör hattından karşılanır; dev güvenlik duvarı zararlı saldırı trafiğini sunuculara ulaşmadan temizler.',
         },
         {
-          label: '400G Core Spine Omurga:',
-          text: 'Temizlenen ağ trafiği CORE-SPINE-01 omurgasından tavan fiber köprüleri aracılığıyla sunucu koridorlarındaki dağıtım switchlerine dağıtılır.',
+          label: '400G Ana Ağ Omurgası:',
+          text: 'Temizlenen veriler tavan köprülerinden geçen çok yüksek hızlı fiber hatlarla salondaki tüm sunucu sıralarına saniyeler içinde dağıtılır.',
         },
       ],
     },
@@ -479,16 +493,16 @@ function init() {
       min: 0.464,
       max: 0.502,
       pos: 'bottom-right',
-      badge: '13 · SUNUCU SALONU · FİBER & SÖNDÜRME',
-      title: 'Meet-Me Fiber Girişi & Novec 1230',
+      badge: '13 · SUNUCU SALONU · FİBER & YANGIN',
+      title: 'Çift Fiber Girişi & Gazlı Söndürme',
       points: [
         {
-          label: 'MMR-ODF-01 Çift ISP Girişi:',
-          text: 'Yeraltı menhollerden gelen yedekli ISP-A (sarı) ve ISP-B (turkuaz) fiber hatları kilitli çelik ODF kabininde sonlanır.',
+          label: 'Ayrı Güzergâhlı Fiber Hatlar:',
+          text: 'Binanın dışından iki farklı yeraltı tünelinden gelen sarı ve turkuaz fiber kablolar bu odada toplanır; dışarıda bir kazıda tek hat kopsa bile internet kesilmez.',
         },
         {
-          label: 'Novec 1230 Gazlı Söndürme:',
-          text: 'Yangın anında su yerine elektrik iletmeyen temiz gaz basarak çalışan sunuculara ve verilere zarar vermeden alevi saniyeler içinde boğar.',
+          label: 'Susuz Gazlı Yangın Söndürme:',
+          text: 'Yangın algılandığında su yerine elektrik iletmeyen özel temiz gaz (Novec 1230) püskürtülür; bilgisayarlara zarar vermeden alevi anında söndürür.',
         },
       ],
     },
@@ -497,16 +511,16 @@ function init() {
       min: 0.502,
       max: 0.532,
       pos: 'bottom-right',
-      badge: '14 · SUNUCU SALONU · KAPALI KORİDOR',
+      badge: '14 · SUNUCU SALONU · SOĞUK KORİDOR',
       title: '42U Kabinetler & Kapalı Soğuk Koridor',
       points: [
         {
-          label: 'Cold Aisle Containment:',
-          text: 'Karşılıklı dizilen 12 adet 42U sunucu, switch ve depolama kabininin üstü cam tavanla kapatılarak soğuk havanın sıcak havayla karışması engellenir.',
+          label: 'Neden Koridorun Üstü Camla Kapalı?',
+          text: 'Karşılıklı dizilen sunucu kabinetlerinin arası cam tavan ve otomatik kapıyla kapatılır. Böylece soğuk hava dışarı kaçmaz ve yalnızca sunucuların ön yüzünü soğutur.',
         },
         {
-          label: 'A/B Çift Güç & Fiber:',
-          text: 'Her kabine tavandan hem yedekli Feed-A/B güç hattı hem de sarı/turkuaz çift fiber omurgası girer; koridor cam kapısı yaklaşım sensörüyle açılır.',
+          label: 'Her Kabine Çift Güç & Çift Ağ:',
+          text: 'Her kabinetin tepesinden hem iki ayrı elektrik hattı hem iki ayrı fiber ağ kablosu girer; tek bir kablo arızalansa dahi hizmet aksamaz.',
         },
       ],
     },
@@ -515,16 +529,16 @@ function init() {
       min: 0.532,
       max: 0.556,
       pos: 'bottom-right',
-      badge: '15 · SUNUCU SALONU · SOĞUTMA DÖNGÜSÜ',
-      title: 'Yükseltilmiş Taban & CRAH Hassas Klima',
+      badge: '15 · SUNUCU SALONU · HAVA DÖNGÜSÜ',
+      title: 'Yükseltilmiş Taban & Hassas Klimalar',
       points: [
         {
-          label: 'Basınçlı Yükseltilmiş Döşeme:',
-          text: 'Kuzey duvarındaki CRAH-01..04 üniteleri soğuk havayı yükseltilmiş taban altına üfler; soğuk hava delikli (perfore) yer karolarından sunucu önlerine yükselir.',
+          label: 'Alttan Üflemeli Soğuk Hava:',
+          text: 'Duvarlardaki büyük hassas klimalar soğutulmuş havayı yükseltilmiş döşemenin altına basar; bu hava delikli yer karolarından doğrudan sunucu önlerine yükselir.',
         },
         {
-          label: 'Sıcak Hava Dönüşü:',
-          text: 'Sunucuların arkasından çıkan sıcak hava tavan boşluğundan tekrar CRAH emişine döner; soğutma enerjisi yüksek verimle geri kazanılır.',
+          label: 'Sıcak Havanın Geri Dönüşü:',
+          text: 'Sunucuların arkasından çıkan sıcak hava tavan boşluğundan klimalara geri döner. Sıcak ve soğuk hava birbirine karışmadığı için enerji tasarrufu sağlanır.',
         },
       ],
     },
@@ -533,16 +547,16 @@ function init() {
       min: 0.556,
       max: 0.59,
       pos: 'bottom-right',
-      badge: '16 · SOĞUTMA ODASI · EŞANJÖR & POMPA',
-      title: 'PHE-01, VFD Pompalar & Tampon Tank',
+      badge: '16 · SOĞUTMA ODASI · POMPA & TANK',
+      title: 'Isı Eşanjörü, Pompalar & Soğuk Su Tankı',
       points: [
         {
-          label: 'PHE-01 & P-01..03 Pompalar:',
-          text: 'Dış Chiller hattından gelen soğuk suyu 2.4 MW plakalı eşanjörde yalıtır; N+1 yedekli 3 adet frekans kontrollü pompa sunucu salonu klimalarına basar.',
+          label: 'Dışarıdan İçeriye Güvenli Soğutma:',
+          text: 'Dışarıdaki dev soğutma ünitelerinden gelen su, plakalı ısı eşanjörü sayesinde içerideki temiz devreye soğukluğunu aktarır ve yedekli pompalarla klimalara taşınır.',
         },
         {
-          label: 'BUFFER-01 (3000 L) Termal Tank:',
-          text: 'Elektrik kesintisinde jeneratör devreye girene kadar yaklaşık 12 dakikalık kesintisiz soğutma rezervi (thermal ride-through) sağlar.',
+          label: '3000 Litrelik Tampon Tank:',
+          text: 'Elektrik kesilip jeneratör devreye girene kadar yaklaşık 12 dakika boyunca içerideki soğuk suyu döndürmeye devam eden yedek soğutma deposudur.',
         },
       ],
     },
@@ -552,15 +566,15 @@ function init() {
       max: 0.614,
       pos: 'bottom-right',
       badge: '17 · SOĞUTMA ODASI · MERKEZİ SÖNDÜRME',
-      title: 'Merkezi Novec 1230 Söndürme Deposu',
+      title: 'Merkezi Temiz Gazlı Söndürme Deposu',
       points: [
         {
-          label: 'Çok Bölgeli N+1 Gaz Bataryası:',
-          text: '6×140 L (42 Bar) iletken olmayan temiz gaz tüpleri ve azot pilot hatları, seçici vana kolektörüyle tüm kritik odaları korur.',
+          label: '6 Adet Yüksek Basınçlı Gaz Tüpü:',
+          text: 'Bütün kritik odaları koruyan temiz gaz tüpleri bu merkezde yer alır. İçerideki cihazlara hiç zarar vermeden oksijeni değil, yanma ısısını keserek yangını durdurur.',
         },
         {
-          label: '5 Zon Otomatik Dağıtım:',
-          text: 'Yangın algılandığında yalnızca ilgili bölgeye (Sunucu Salonu, Güç, NOC, Lobi veya Staging) yüksek basınçlı gaz boşaltılır; yanında 50 kg mobil elektrik söndürme arabası bulunur.',
+          label: 'Sadece İlgili Odaya Otomatik Müdahale:',
+          text: 'Hangi odada duman ya da aşırı ısı algılanırsa seçici vanalar gazı yalnızca o odaya yönlendirir; diğer odalar etkilenmeden çalışmayı sürdürür.',
         },
       ],
     },
@@ -569,16 +583,16 @@ function init() {
       min: 0.614,
       max: 0.652,
       pos: 'bottom-right',
-      badge: '18 · SOĞUTMA ODASI · OTOMASYON & SCADA',
-      title: 'VFD Sürücü, Glikol & Soğutma SCADA',
+      badge: '18 · SOĞUTMA ODASI · AKILLI KONTROL',
+      title: 'Akıllı Pompa Hızı & Soğutma Ekranı',
       points: [
         {
-          label: 'VFD BMS & Glikol Dozaj:',
-          text: 'Frekans invertörlü pano hat basıncına (ΔP) göre pompa devrini otomatik ayarlar; glikol ünitesi donmaya ve korozyona karşı tam koruma sağlar.',
+          label: 'İhtiyaca Göre Çalışan Pompalar:',
+          text: 'Sunucu yükü azaldığında akıllı sürücü panosu pompa hızını otomatik düşürerek gereksiz elektrik tüketimini önler; soğutma suyunun donmasını engelleyen glikol karışımı dengelenir.',
         },
         {
-          label: 'Canlı Soğutma SCADA:',
-          text: 'Doğu duvarındaki SCADA ekranı besleme (18.5°C) ile dönüş sıcaklıklarını, pompa debilerini ve tüm hat basınçlarını 7/24 izler.',
+          label: '7/24 Sıcaklık & Basınç İzleme:',
+          text: 'Duvardaki canlı izleme ekranı giden ve dönen su sıcaklıklarını, pompa debilerini ve tüm hat basınçlarını kesintisiz olarak takip eder.',
         },
       ],
     },
@@ -587,16 +601,16 @@ function init() {
       min: 0.676,
       max: 0.728,
       pos: 'bottom-right',
-      badge: '19 · KONTROL MERKEZİ (NOC) · 7/24 İZLEME',
-      title: 'Micro-LED Komuta Duvarı & Operatörler',
+      badge: '19 · KONTROL MERKEZİ (NOC)',
+      title: '7/24 Dev İzleme Duvarı & Operatörler',
       points: [
         {
-          label: '7/24 Canlı Telemetri:',
-          text: '4 panelli Micro-LED ekran duvarında PUE (1.23), toplam yük (1.42 MW), UPS/jeneratör durumu ve güvenlik kameraları anlık izlenir.',
+          label: 'Tesisin Kalbi Tek Ekranda:',
+          text: '4 panelli dev ekranda binanın toplam güç tüketimi (1.42 MW), enerji verimliliği (PUE 1.23), sıcaklık değerleri ve tüm güvenlik kameraları anlık izlenir.',
         },
         {
-          label: '4 Operatör İstasyonu (OP-01..04):',
-          text: 'Her masada 3 monitör ve yedekli iş istasyonlarıyla ağ trafiği, soğutma ve acil durum müdahaleleri yönetilir.',
+          label: 'Vardiyalı Uzman Ekip (OP-01..04):',
+          text: 'Çoklu monitörlü masalarda çalışan operatörler ağ trafiğini ve elektrik/soğutma alarmlarını gece gündüz takip edip anında müdahale eder.',
         },
       ],
     },
@@ -605,16 +619,16 @@ function init() {
       min: 0.728,
       max: 0.764,
       pos: 'bottom-right',
-      badge: '20 · KONTROL MERKEZİ · AĞ & ARŞİV',
-      title: 'A3 Lazer Yazıcı & NOC-IDF-01 Kabini',
+      badge: '20 · KONTROL MERKEZİ · ARŞİV & AĞ',
+      title: 'Sistem Plan Arşivi & Yerel Ağ Kabini',
       points: [
         {
-          label: 'Kuzey Arşiv & A3 Plotter:',
-          text: 'Topoloji planları ve vardiya raporları kurumsal A3 lazer yazıcıda basılır; evraklar çelik dosya dolaplarında saklanır.',
+          label: 'Acil Durum Planları & Çelik Arşiv:',
+          text: 'Elektrik kesintisi veya ağ arızası anında hızlı başvuru yapılabilmesi için güncel bina krokileri ve vardiya raporları büyük boy yazıcıdan basılıp kilitli arşivde tutulur.',
         },
         {
-          label: 'NOC-IDF-01 Dağıtım Kabini:',
-          text: 'NOC içindeki tüm operatör konsolları ve Video Wall doğrudan sunucu salonuna bağlı NOC-IDF-01 switch kabini üzerinden beslenir.',
+          label: 'NOC-IDF-01 Bağlantı Kabini:',
+          text: 'Kontrol odasındaki tüm operatör bilgisayarları ve dev izleme duvarı bu kabin üzerinden ana sunucu salonuyla doğrudan ve güvenli biçimde haberleşir.',
         },
       ],
     },
@@ -624,15 +638,15 @@ function init() {
       max: 0.812,
       pos: 'bottom-right',
       badge: '21 · KONTROL MERKEZİ · GÖZLEM & ÇIKIŞ',
-      title: 'Panoramik Gözlem Camı & Turnike Çıkışı',
+      title: 'Panoramik Gözlem Camı & Çıkış',
       points: [
         {
-          label: 'Fiziksel İzolasyon, Tam Görüş:',
-          text: 'Operatörler yangın ve ses yalıtımlı cam duvarın arkasından tüm sunucu salonunu doğrudan gözlemler.',
+          label: 'Ses Yalıtımlı Tam Görüş:',
+          text: 'Yangın dayanımlı geniş cam duvar sayesinde operatörler yüksek fan gürültüsünden etkilenmeden ana sunucu salonunu doğrudan gözlemleyebilir.',
         },
         {
-          label: 'Kontrollü Lobi Çıkışı:',
-          text: 'Kilitli ekipman/OTDR dolabı ve optik hız turnikeleri üzerinden güvenli lobi çıkışına geçilir.',
+          label: 'Güvenli Çıkış Hattı:',
+          text: 'Test ve ölçüm cihazlarının tutulduğu kilitli dolabın ardından kartlı çıkış turnikeleriyle lobiye, oradan da kampüs dışına çıkılır.',
         },
       ],
     },
@@ -641,16 +655,16 @@ function init() {
       min: 0.892,
       max: 0.938,
       pos: 'bottom-right',
-      badge: '22 · DIŞ ALTYAPI · SOĞUTMA & FİBER',
-      title: 'Chiller Sahası (CH-01..03) & ISP Menholleri',
+      badge: '22 · DIŞ SAHA · SOĞUTMA & FİBER',
+      title: 'Dış Soğutma Üniteleri & Fiber Menholleri',
       points: [
         {
-          label: '3×850 kW V-Coil Free-Cooling Chiller:',
-          text: 'Dış hava serinlediğinde kompresörleri devre dışı bırakıp serbest soğutma (economizer) yapan 3 ünite, içerideki PHE-01 ısı eşanjörüne 7°C soğutulmuş su gönderir.',
+          label: 'Doğal Dış Havayla Tasarruf (Chiller):',
+          text: 'Dışarıdaki 3 adet 850 kW soğutma ünitesi hava serinlediğinde kompresörleri kapatıp dış havayı kullanır; böylece elektrik tüketimini ciddi oranda azaltır.',
         },
         {
-          label: 'Çift Yedekli ISP-A / ISP-B Menholleri:',
-          text: 'Tesise birbirinden farklı iki coğrafi güzergahtan yeraltı fiber kabloları girer; fiziksel kablo kopmalarında dahi internet bağlantısı kesilmez.',
+          label: 'İki Farklı Yeraltı Fiber Girişi:',
+          text: 'Tesise birbirinden tamamen uzak iki ayrı noktadan yeraltı internet kabloları girer; dışarıda bir kazı çalışması olsa bile bağlantı kopmaz.',
         },
       ],
     },
@@ -659,16 +673,16 @@ function init() {
       min: 0.938,
       max: 0.968,
       pos: 'bottom-right',
-      badge: '23 · DIŞ ALTYAPI · ENERJİ & JENERATÖR',
-      title: '34.5 kV Trafo & 2×2.5 MVA Dizel Jeneratör',
+      badge: '23 · DIŞ SAHA · ENERJİ & JENERATÖR',
+      title: 'Yüksek Gerilim Trafosu & Dev Jeneratörler',
       points: [
         {
-          label: 'Çift Hat 34.5 kV / 400V Trafo Merkezi:',
-          text: 'Ana iletim pilonundan gelen orta gerilim RMU hücrelerinden geçip TR-01 ve TR-02 (2×3150 kVA) trafolarında düşürülerek Güç Odası’na iletilir.',
+          label: 'Çift Hat 34.5 kV Enerji Beslemesi:',
+          text: 'Şehir şebekesinden gelen yüksek gerilim hattı iki adet dev trafoda düşürülerek binaya çift hat hâlinde güvenli biçimde ulaştırılır.',
         },
         {
-          label: 'GEN-01 & GEN-02 (72 Saat Yakıtlı):',
-          text: 'Uzun süreli şehir elektriği kesintisinde 2×2.5 MVA dizel jeneratörler otomatik senkron olup kesintisiz enerji sağlar.',
+          label: '72 Saat Yakıtlı Dizel Jeneratörler:',
+          text: 'Elektrik günlerce kesilse bile 2 adet 2.5 MVA dizel jeneratör otomatik devreye girer; yakıt ikmali yapılmadan tesisi 3 gün boyunca kesintisiz çalıştırabilir.',
         },
       ],
     },
@@ -677,16 +691,16 @@ function init() {
       min: 0.968,
       max: 1.01,
       pos: 'bottom-right',
-      badge: '24 · BÜYÜK FİNAL · TİER-III MİMARİ',
-      title: 'Eş Zamanlı Bakım & N+1 Kampüs Özeti',
+      badge: '24 · BÜYÜK FİNAL · TİER-III ÖZET',
+      title: 'Hiç Durmayan Altyapı: Tier-III Özeti',
       points: [
         {
-          label: '%99.982 Erişilebilirlik Standardı:',
-          text: 'Girdiğiniz güvenlik kapısından sunucu soğutmasına, çift trafodan N+1 UPS ve jeneratörlere kadar hiçbir bileşen tek arıza noktası (SPOF) oluşturmaz.',
+          label: 'Tek Nokta Arızasına Yer Yok (%99.982):',
+          text: 'Girişteki çift güvenlik kapısından sunucu soğutmasına, çift trafodan yedekli UPS ve jeneratörlere kadar her kritik sistem en az bir yedeğe sahiptir.',
         },
         {
-          label: 'Serbest Keşfe Hazır:',
-          text: 'Aşağıdaki düğmeyle tüm kontrol panellerini açıp Çatı Kesiti, 2D Kroki ve oda kısayollarıyla dilediğiniz ekipmana tıklayabilirsiniz.',
+          label: 'Artık Serbestçe Gezebilirsiniz:',
+          text: 'Aşağıdaki butonlardan birine basarak tüm kontrol panellerini açabilir, Çatı Kesiti ve 2D Kroki ile dilediğiniz odaya gidip ekipmanlara tıklayabilirsiniz.',
         },
       ],
       actions: [
@@ -696,6 +710,65 @@ function init() {
     },
   ];
   let activeStoryId = '';
+  let storyExitTimer = null;
+
+  function renderStoryBeat(beat, beatIdx) {
+    if (storyExitTimer) {
+      clearTimeout(storyExitTimer);
+      storyExitTimer = null;
+    }
+    storyOverlayEl.classList.remove('story-visible');
+    storyOverlayEl.dataset.pos = beat.pos || 'bottom-right';
+    storyBadgeEl.textContent = beat.badge;
+    if (storyCounterEl) {
+      storyCounterEl.textContent = `${String(beatIdx + 1).padStart(2, '0')} / ${String(STORY_BEATS.length).padStart(2, '0')}`;
+    }
+    if (storyProgressFillEl) {
+      const pct = Math.round(((beatIdx + 1) / STORY_BEATS.length) * 100);
+      storyProgressFillEl.style.width = `${pct}%`;
+    }
+    storyTitleEl.textContent = beat.title;
+    storyBodyEl.textContent = '';
+    beat.points.forEach((pt) => {
+      const p = document.createElement('p');
+      p.className = 'story-point';
+      const strong = document.createElement('strong');
+      strong.textContent = `${pt.label} `;
+      p.appendChild(strong);
+      p.appendChild(document.createTextNode(pt.text));
+      storyBodyEl.appendChild(p);
+    });
+
+    const hasActions = Array.isArray(beat.actions) && beat.actions.length > 0;
+    storyOverlayEl.classList.toggle('has-actions', hasActions);
+    if (storyActionsEl) {
+      storyActionsEl.textContent = '';
+      if (hasActions) {
+        beat.actions.forEach((act) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = act.primary ? 'story-action-btn primary' : 'story-action-btn';
+          btn.textContent = act.label;
+          btn.addEventListener('click', () => {
+            setDevUi(true);
+            nav.setMode(act.mode || 'orbit');
+          });
+          storyActionsEl.appendChild(btn);
+        });
+        storyActionsEl.hidden = false;
+      } else {
+        storyActionsEl.hidden = true;
+      }
+    }
+
+    storyOverlayEl.hidden = false;
+    void storyOverlayEl.offsetWidth;
+    requestAnimationFrame(() => {
+      if (activeStoryId === beat.id) {
+        storyOverlayEl.classList.add('story-visible');
+      }
+    });
+  }
 
   function updateHeroIntroState() {
     if (!heroIntroEl) return;
@@ -704,65 +777,29 @@ function init() {
 
     if (!storyOverlayEl) return;
     const showStory = !devUiEnabled && currentMode === 'tour';
-    const beat = showStory
-      ? STORY_BEATS.find((b) => currentTourT >= b.min && currentTourT < b.max) || null
-      : null;
+    const beatIdx = showStory
+      ? STORY_BEATS.findIndex((b) => currentTourT >= b.min && currentTourT < b.max)
+      : -1;
+    const beat = beatIdx >= 0 ? STORY_BEATS[beatIdx] : null;
 
     if (!beat) {
       if (activeStoryId !== '') {
         activeStoryId = '';
         storyOverlayEl.classList.remove('story-visible', 'has-actions');
-        storyOverlayEl.hidden = true;
+        if (storyExitTimer) clearTimeout(storyExitTimer);
+        storyExitTimer = setTimeout(() => {
+          if (activeStoryId === '') {
+            storyOverlayEl.hidden = true;
+          }
+          storyExitTimer = null;
+        }, 280);
       }
       return;
     }
 
     if (beat.id !== activeStoryId) {
       activeStoryId = beat.id;
-      storyOverlayEl.classList.remove('story-visible');
-      storyOverlayEl.dataset.pos = beat.pos || 'bottom-right';
-      storyBadgeEl.textContent = beat.badge;
-      storyTitleEl.textContent = beat.title;
-      storyBodyEl.textContent = '';
-      beat.points.forEach((pt) => {
-        const p = document.createElement('p');
-        p.className = 'story-point';
-        const strong = document.createElement('strong');
-        strong.textContent = `${pt.label} `;
-        p.appendChild(strong);
-        p.appendChild(document.createTextNode(pt.text));
-        storyBodyEl.appendChild(p);
-      });
-
-      const hasActions = Array.isArray(beat.actions) && beat.actions.length > 0;
-      storyOverlayEl.classList.toggle('has-actions', hasActions);
-      if (storyActionsEl) {
-        storyActionsEl.textContent = '';
-        if (hasActions) {
-          beat.actions.forEach((act) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = act.primary ? 'story-action-btn primary' : 'story-action-btn';
-            btn.textContent = act.label;
-            btn.addEventListener('click', () => {
-              setDevUi(true);
-              nav.setMode(act.mode || 'orbit');
-            });
-            storyActionsEl.appendChild(btn);
-          });
-          storyActionsEl.hidden = false;
-        } else {
-          storyActionsEl.hidden = true;
-        }
-      }
-
-      storyOverlayEl.hidden = false;
-      void storyOverlayEl.offsetWidth;
-      requestAnimationFrame(() => {
-        if (activeStoryId === beat.id) {
-          storyOverlayEl.classList.add('story-visible');
-        }
-      });
+      renderStoryBeat(beat, beatIdx);
     }
   }
 

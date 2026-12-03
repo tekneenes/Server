@@ -928,22 +928,32 @@ body.dev-ui .hero-intro .hero-scroll-cue {
 .story-overlay {
   position: absolute;
   z-index: 9;
-  max-width: min(440px, 88vw);
-  padding: 20px 22px;
+  width: min(465px, 90vw);
+  padding: 20px 22px 20px;
   border-radius: 16px;
-  background: rgba(8, 13, 22, 0.86);
-  border: 1px solid rgba(56, 189, 248, 0.34);
-  box-shadow: 0 18px 42px rgba(4, 8, 16, 0.45);
-  backdrop-filter: blur(12px);
+  background: radial-gradient(
+    ellipse 120% 90% at 15% 0%,
+    rgba(14, 30, 52, 0.94) 0%,
+    rgba(6, 11, 20, 0.91) 70%
+  );
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  box-shadow:
+    0 24px 56px rgba(2, 6, 14, 0.62),
+    0 0 28px rgba(14, 165, 233, 0.12),
+    inset 0 1px 0 rgba(125, 211, 252, 0.18);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(14px);
-  transition: opacity 360ms cubic-bezier(0.22, 1, 0.36, 1), transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(18px) scale(0.985);
+  transition:
+    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .story-overlay.story-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: translateY(0) scale(1);
 }
 
 .story-overlay.has-actions {
@@ -975,6 +985,30 @@ body.dev-ui .story-overlay {
   top: clamp(18px, 3.6vh, 38px);
 }
 
+.story-progress-track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(148, 163, 184, 0.14);
+}
+
+.story-progress-fill {
+  height: 100%;
+  width: 4%;
+  background: linear-gradient(90deg, #0284c7, #38bdf8, #7dd3fc);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  transition: width 460ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.story-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .story-badge {
   display: inline-flex;
   align-items: center;
@@ -989,36 +1023,51 @@ body.dev-ui .story-overlay {
 
 .story-badge::before {
   content: '';
-  width: 18px;
-  height: 2px;
+  width: 20px;
+  height: 2.5px;
   border-radius: 2px;
   background: #38bdf8;
 }
 
+.story-counter {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #bae6fd;
+  background: rgba(14, 165, 233, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+
 .story-title {
-  margin: 8px 0 12px;
-  font-size: clamp(19px, 1.8vw, 24px);
+  margin: 10px 0 13px;
+  font-size: clamp(20px, 1.9vw, 25px);
   font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.015em;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
   color: #f8fafc;
+  text-shadow: 0 2px 14px rgba(4, 9, 18, 0.72);
 }
 
 .story-body {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
 .story-point {
   margin: 0;
-  font-size: clamp(13.5px, 1.08vw, 15px);
-  line-height: 1.52;
+  padding-left: 11px;
+  border-left: 2px solid rgba(56, 189, 248, 0.38);
+  font-size: clamp(13.5px, 1.06vw, 15px);
+  line-height: 1.54;
   color: #cbd5e1;
 }
 
 .story-point strong {
-  color: #f1f5f9;
+  color: #f8fafc;
   font-weight: 700;
 }
 
@@ -1029,6 +1078,54 @@ body.dev-ui .story-overlay {
   margin-top: 16px;
   padding-top: 14px;
   border-top: 1px solid rgba(148, 163, 184, 0.18);
+}
+
+.story-overlay.story-visible .story-header-row {
+  animation: storyItemReveal 440ms cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
+}
+
+.story-overlay.story-visible .story-title {
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+
+.story-overlay.story-visible .story-point:nth-child(1) {
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+}
+
+.story-overlay.story-visible .story-point:nth-child(2) {
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
+}
+
+.story-overlay.story-visible .story-point:nth-child(n + 3) {
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 340ms both;
+}
+
+.story-overlay.story-visible .story-actions {
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 350ms both;
+}
+
+@keyframes storyItemReveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-overlay,
+  .story-progress-fill {
+    transition: none;
+  }
+  .story-overlay.story-visible .story-header-row,
+  .story-overlay.story-visible .story-title,
+  .story-overlay.story-visible .story-point,
+  .story-overlay.story-visible .story-actions {
+    animation: none;
+  }
 }
 
 .story-actions[hidden] {

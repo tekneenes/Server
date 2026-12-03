@@ -45,7 +45,13 @@
 
     <!-- Kaydırmalı Sahne Anlatım Kartı (Sadece sunum/tur modunda aktif sahneye göre konumlanır) -->
     <aside id="story-overlay" class="story-overlay" data-pos="bottom-right" hidden aria-live="polite">
-      <div class="story-badge" id="story-badge">01 · GİRİŞ</div>
+      <div class="story-progress-track" aria-hidden="true">
+        <div class="story-progress-fill" id="story-progress-fill"></div>
+      </div>
+      <div class="story-header-row">
+        <div class="story-badge" id="story-badge">01 · GİRİŞ</div>
+        <span class="story-counter" id="story-counter">01 / 24</span>
+      </div>
       <h2 class="story-title" id="story-title">Veri Merkezi ve Tier III Nedir?</h2>
       <div class="story-body" id="story-body"></div>
       <div class="story-actions" id="story-actions" hidden></div>
