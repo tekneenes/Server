@@ -945,16 +945,16 @@ body.dev-ui .hero-intro .hero-scroll-cue {
 .story-overlay::before {
   content: '';
   position: absolute;
-  inset: -120px;
+  inset: -180px;
   z-index: -1;
   pointer-events: none;
   background: radial-gradient(
-    ellipse 68% 64% at 50% 52%,
-    rgba(6, 11, 20, 0.90) 0%,
-    rgba(6, 11, 20, 0.72) 38%,
-    rgba(6, 11, 20, 0.36) 62%,
-    rgba(6, 11, 20, 0.08) 78%,
-    rgba(6, 11, 20, 0) 90%
+    closest-side at 50% 50%,
+    rgba(6, 11, 20, 0.88) 0%,
+    rgba(6, 11, 20, 0.68) 42%,
+    rgba(6, 11, 20, 0.32) 68%,
+    rgba(6, 11, 20, 0.08) 86%,
+    rgba(6, 11, 20, 0) 100%
   );
 }
 
