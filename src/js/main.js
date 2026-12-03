@@ -202,6 +202,7 @@ function init() {
   const portalMaskGroupEl = document.getElementById('portal-mask-group');
   const portalBottomMeasureEl = document.getElementById('portal-bottom-measure');
   const portalCopyEl = document.getElementById('portal-copy');
+  const portalQuickActionsEl = document.getElementById('portal-quick-actions');
   const btnHeroStart = document.getElementById('btn-hero-start');
   const storyOverlayEl = document.getElementById('story-overlay');
   const storyBadgeEl = document.getElementById('story-badge');
@@ -240,34 +241,31 @@ function init() {
   const btnToggleKroki = document.getElementById('btn-toggle-kroki');
   const krokiBody = document.getElementById('kroki-body');
   const krokiCanvas = document.getElementById('kroki-canvas');
-  const btnToggleAudio = document.getElementById('btn-toggle-audio');
-  const btnToggleExplore = document.getElementById('btn-toggle-explore');
+  const audioToggleBtns = Array.from(document.querySelectorAll('[data-audio-toggle]'));
+  const exploreToggleBtns = Array.from(document.querySelectorAll('[data-explore-toggle]'));
 
   const audio = createDataCenterAudio();
-  const handleFirstUserGesture = () => {
-    audio.unlock(() => {
-      window.removeEventListener('pointerdown', handleFirstUserGesture);
-      window.removeEventListener('keydown', handleFirstUserGesture);
-      window.removeEventListener('wheel', handleFirstUserGesture);
-    });
-  };
-  window.addEventListener('pointerdown', handleFirstUserGesture, { passive: true });
-  window.addEventListener('keydown', handleFirstUserGesture, { passive: true });
-  window.addEventListener('wheel', handleFirstUserGesture, { passive: true });
 
-  if (btnToggleAudio) {
-    const audioLabel = btnToggleAudio.querySelector('.quick-btn-label');
-    btnToggleAudio.addEventListener('click', () => {
-      audio.unlock();
-      const nextMuted = !audio.isMuted();
-      audio.setMuted(nextMuted);
-      btnToggleAudio.classList.toggle('muted', nextMuted);
-      btnToggleAudio.setAttribute('aria-pressed', String(!nextMuted));
-      const label = nextMuted ? 'Sessiz' : 'Ses Açık';
-      if (audioLabel) audioLabel.textContent = label;
-      else btnToggleAudio.textContent = label;
+  function syncAudioToggleBtns() {
+    const isMuted = audio.isMuted();
+    const label = isMuted ? 'Ses Kapalı' : 'Ses Açık';
+    audioToggleBtns.forEach((btn) => {
+      btn.classList.toggle('muted', isMuted);
+      btn.setAttribute('aria-pressed', String(!isMuted));
+      const labelEl = btn.querySelector('.quick-btn-label');
+      if (labelEl) labelEl.textContent = label;
+      else btn.textContent = label;
     });
   }
+
+  syncAudioToggleBtns();
+  audioToggleBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      audio.unlock();
+      audio.setMuted(!audio.isMuted());
+      syncAudioToggleBtns();
+    });
+  });
 
   let roofRemoved = false;
   let blueprintViewActive = false;
@@ -843,6 +841,9 @@ function init() {
         if (btnHeroStart) {
           btnHeroStart.style.pointerEvents = copyAlpha > 0.15 ? 'auto' : 'none';
         }
+        if (portalQuickActionsEl) {
+          portalQuickActionsEl.style.pointerEvents = copyAlpha > 0.15 ? 'auto' : 'none';
+        }
       } else {
         heroPortalEl.hidden = true;
       }
@@ -1190,16 +1191,18 @@ function init() {
   });
 
   // Developer UI Toggle (hidden by default; type `dev` or `dev()` in browser DevTools Console to show/hide controls)
-  const exploreLabel = btnToggleExplore?.querySelector('.quick-btn-label');
   function syncExploreToggleBtn() {
-    if (!btnToggleExplore) return;
-    btnToggleExplore.setAttribute('aria-pressed', String(devUiEnabled));
     const label = devUiEnabled ? 'Tura Dön' : 'Serbest Keşif';
-    if (exploreLabel) exploreLabel.textContent = label;
-    else btnToggleExplore.textContent = label;
-    btnToggleExplore.title = devUiEnabled
+    const title = devUiEnabled
       ? 'Sade rehberli tur görünümüne geri dön'
       : 'Serbest kamera, FPS yürüme ve 2D kat krokisi kontrollerini aç';
+    exploreToggleBtns.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(devUiEnabled));
+      const labelEl = btn.querySelector('.quick-btn-label');
+      if (labelEl) labelEl.textContent = label;
+      else btn.textContent = label;
+      btn.title = title;
+    });
   }
 
   function setDevUi(enabled) {
@@ -1219,16 +1222,14 @@ function init() {
 
   if (btnHeroStart) {
     btnHeroStart.addEventListener('click', () => {
-      audio.unlock();
       if (nav.getMode() !== 'tour') nav.setMode('tour');
       nav.setTourProgress(0.032);
     });
   }
 
-  if (btnToggleExplore) {
-    syncExploreToggleBtn();
-    btnToggleExplore.addEventListener('click', () => {
-      audio.unlock();
+  syncExploreToggleBtn();
+  exploreToggleBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
       if (devUiEnabled) {
         setDevUi(false);
         nav.setMode('tour');
@@ -1239,7 +1240,7 @@ function init() {
         }
       }
     });
-  }
+  });
 
   const devApi = (force) => {
     const now = performance.now();
@@ -1533,9 +1534,6 @@ function init() {
     cancelAnimationFrame(frameId);
     clearTimeout(frameId);
     window.removeEventListener('resize', onResize);
-    window.removeEventListener('pointerdown', handleFirstUserGesture);
-    window.removeEventListener('keydown', handleFirstUserGesture);
-    window.removeEventListener('wheel', handleFirstUserGesture);
     audio.dispose();
     nav.dispose();
     exterior?.dispose?.();

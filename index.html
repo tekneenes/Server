@@ -63,6 +63,30 @@
           <span>24 Adımlı 3D Tur</span>
           <span>Canlı Kroki &amp; Ses</span>
         </div>
+        <div id="portal-quick-actions" class="portal-quick-actions" role="group" aria-label="Giriş Kontrolleri">
+          <button type="button" class="audio-toggle-btn muted" data-audio-toggle aria-pressed="false"
+            title="Oda ve ekipman ortam seslerini aç / kapat">
+            <svg class="quick-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path class="audio-wave" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path class="audio-wave" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              <line class="audio-mute-slash" x1="22" y1="9" x2="16" y2="15"></line>
+              <line class="audio-mute-slash" x1="16" y1="9" x2="22" y2="15"></line>
+            </svg>
+            <span class="quick-btn-label">Ses Kapalı</span>
+          </button>
+          <button type="button" class="audio-toggle-btn explore-toggle-btn" data-explore-toggle aria-pressed="false"
+            title="Serbest kamera, FPS yürüme ve 2D kat krokisi kontrollerini aç">
+            <svg class="quick-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle class="icon-explore-svg" cx="12" cy="12" r="10"></circle>
+              <polygon class="icon-explore-svg" points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon>
+              <polygon class="icon-tour-svg" points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            <span class="quick-btn-label">Serbest Keşif</span>
+          </button>
+        </div>
         <button id="btn-hero-start" type="button" class="hero-scroll-cue portal-scroll-cue"
           title="İlk durağa ilerle (veya fare tekerleğiyle aşağı kaydırın)">
           <span class="hero-arrow" aria-hidden="true">↓</span>
@@ -85,9 +109,9 @@
       <div class="story-actions" id="story-actions" hidden></div>
     </aside>
 
-    <!-- Hızlı Erişim Düğmeleri: Ses + Serbest Keşif / Tura Dön -->
+    <!-- Hızlı Erişim Düğmeleri (Sadece Serbest Keşif / Kontrol modunda sağ üstte görünür) -->
     <div class="floating-quick-bar" role="group" aria-label="Hızlı Kontroller">
-      <button id="btn-toggle-audio" type="button" class="audio-toggle-btn" aria-pressed="true"
+      <button id="btn-toggle-audio" type="button" class="audio-toggle-btn muted" data-audio-toggle aria-pressed="false"
         title="Oda ve ekipman ortam seslerini aç / kapat">
         <svg class="quick-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -97,9 +121,9 @@
           <line class="audio-mute-slash" x1="22" y1="9" x2="16" y2="15"></line>
           <line class="audio-mute-slash" x1="16" y1="9" x2="22" y2="15"></line>
         </svg>
-        <span class="quick-btn-label">Ses Açık</span>
+        <span class="quick-btn-label">Ses Kapalı</span>
       </button>
-      <button id="btn-toggle-explore" type="button" class="audio-toggle-btn explore-toggle-btn" aria-pressed="false"
+      <button id="btn-toggle-explore" type="button" class="audio-toggle-btn explore-toggle-btn" data-explore-toggle aria-pressed="false"
         title="Serbest kamera, FPS yürüme ve 2D kat krokisi kontrollerini aç / tura dön">
         <svg class="quick-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

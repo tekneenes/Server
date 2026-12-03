@@ -16,7 +16,7 @@ export function createDataCenterAudio() {
   let ctx = null;
   let masterGain = null;
   let pinkBuffer = null;
-  let muted = false;
+  let muted = true;
   let unlocked = false;
   let disposed = false;
 

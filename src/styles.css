@@ -880,8 +880,19 @@ body.dev-ui .hero-portal {
   color: #94a3b8;
 }
 
+.portal-quick-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: auto;
+  opacity: 0;
+  animation: heroReveal 760ms cubic-bezier(0.16, 1, 0.3, 1) 440ms forwards;
+}
+
 .portal-scroll-cue {
-  margin-top: 22px !important;
+  margin-top: 14px !important;
 }
 
 @media (max-width: 720px) {
@@ -1260,6 +1271,10 @@ body.dev-ui .story-overlay {
   box-shadow: 0 10px 24px rgba(56, 189, 248, 0.48);
 }
 
+body:not(.dev-ui) .floating-quick-bar {
+  display: none !important;
+}
+
 .floating-quick-bar {
   position: absolute;
   left: clamp(16px, 2.4vw, 28px);
@@ -1343,8 +1358,6 @@ body.dev-ui .floating-quick-bar {
 
 @media (max-width: 720px) {
   .floating-quick-bar {
-    left: 12px;
-    bottom: 12px;
     gap: 6px;
   }
   .audio-toggle-btn {
@@ -1377,7 +1390,7 @@ body.dev-ui .floating-quick-bar {
   .story-overlay[data-pos='bottom-left'] {
     left: 10px;
     right: 10px;
-    bottom: 54px;
+    bottom: 14px;
   }
   .story-progress-track {
     width: min(160px, 48%);
