@@ -8,8 +8,8 @@ const _rayMouse = new THREE.Vector2();
 const _lookDir = new THREE.Vector3();
 const _tourPos = new THREE.Vector3();
 const _tourLook = new THREE.Vector3();
-const _distantIntroPos = new THREE.Vector3(-36.5, 15.2, 46.5);
-const _distantIntroLook = new THREE.Vector3(-2.5, 2.2, 1.5);
+const _distantIntroPos = new THREE.Vector3(-40.5, 14.2, 43.5);
+const _distantIntroLook = new THREE.Vector3(-8.5, 2.8, 0.5);
 
 // Tam 7 Bölümlü Tier-III Rehberli Tur Yolu (Seçenek A: NOC -> Lobi Ana Kapıdan Açık Havaya Çıkış)
 const TOUR_STAGE_STOPS = [0.0, 0.0351, 0.1228, 0.2105, 0.3158, 0.4386, 0.5263, 0.5789, 0.7018, 0.9298, 1.0];
