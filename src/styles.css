@@ -796,7 +796,6 @@ body.dev-ui .hero-portal {
 .portal-mask-group {
   transform-box: view-box;
   transform-origin: 50% 42%;
-  will-change: transform;
 }
 
 .portal-mask-line {
@@ -816,15 +815,15 @@ body.dev-ui .hero-portal {
 .portal-copy {
   position: absolute;
   left: 50%;
-  top: 58%;
+  top: 58vh;
   transform: translateX(-50%);
-  transform-origin: 50% -55%;
+  transform-origin: 50% -16vh;
   width: min(640px, 88vw);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 
 .portal-eyebrow {
@@ -887,7 +886,8 @@ body.dev-ui .hero-portal {
 
 @media (max-width: 720px) {
   .portal-copy {
-    top: 56%;
+    top: 56vh;
+    transform-origin: 50% -14vh;
   }
   .portal-pills {
     gap: 6px;
