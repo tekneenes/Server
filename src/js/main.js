@@ -834,7 +834,7 @@ function init() {
           shownStoryId = '';
           storyOverlayEl.hidden = true;
         }
-      }, 220);
+      }, 255);
     }
   }
 

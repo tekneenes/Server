@@ -935,10 +935,8 @@ body.dev-ui .hero-intro .hero-scroll-cue {
   box-shadow: none;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 340ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateY(-48px);
+  transition: none;
 }
 
 /* Keskin kenar/kutu oluşturmadan sahneye yumuşakça sönümlenen karartma */
@@ -961,6 +959,18 @@ body.dev-ui .hero-intro .hero-scroll-cue {
 .story-overlay.story-visible {
   opacity: 1;
   transform: translateY(0);
+  transition:
+    opacity 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.story-overlay.story-leaving {
+  opacity: 0;
+  transform: translateY(48px);
+  pointer-events: none;
+  transition:
+    opacity 230ms cubic-bezier(0.4, 0, 1, 1),
+    transform 250ms cubic-bezier(0.4, 0, 1, 1);
 }
 
 .story-overlay.has-actions {
@@ -1091,40 +1101,40 @@ body.dev-ui .story-overlay {
 }
 
 .story-overlay.story-visible .story-header-row {
-  animation: storyItemReveal 440ms cubic-bezier(0.16, 1, 0.3, 1) 50ms both;
+  animation: storyItemReveal 440ms cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
 }
 
 .story-overlay.story-visible .story-title {
-  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
 }
 
 .story-overlay.story-visible .story-point:nth-child(1) {
-  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 200ms both;
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 290ms both;
 }
 
 .story-overlay.story-visible .story-point:nth-child(2) {
-  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 280ms both;
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 370ms both;
 }
 
 .story-overlay.story-visible .story-point:nth-child(n + 3) {
-  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 340ms both;
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 430ms both;
 }
 
 .story-overlay.story-visible .story-actions {
-  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 350ms both;
+  animation: storyItemReveal 500ms cubic-bezier(0.16, 1, 0.3, 1) 440ms both;
 }
 
 .story-overlay.story-leaving .story-header-row,
 .story-overlay.story-leaving .story-title,
 .story-overlay.story-leaving .story-point,
 .story-overlay.story-leaving .story-actions {
-  animation: storyItemLeave 200ms cubic-bezier(0.4, 0, 1, 1) both;
+  animation: storyItemLeave 220ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
 @keyframes storyItemReveal {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(-10px);
   }
   to {
     opacity: 1;
@@ -1139,7 +1149,7 @@ body.dev-ui .story-overlay {
   }
   to {
     opacity: 0;
-    transform: translateY(-9px);
+    transform: translateY(10px);
   }
 }
 
