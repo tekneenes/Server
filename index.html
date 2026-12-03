@@ -29,18 +29,44 @@
   <div id="viewport-root">
     <div id="webgl-mount" aria-label="3D Veri Merkezi Sahnesi"></div>
 
-    <!-- Açılış Anlatım Başlığı (İlk ekranda sol üstte animasyonla görünür, kaydırınca kaybolur) -->
-    <section id="hero-intro" class="hero-intro" aria-label="Giriş Başlığı">
-      <div class="hero-eyebrow">İNTERAKTİF 3D DENEYİM</div>
-      <h1 class="hero-title">Bir Veri Merkezi<br />Nasıl Çalışır?</h1>
-      <p class="hero-sub">
-        Kullandığımız uygulamaların, sitelerin ve bulut verilerinin 7/24 hiç kesilmeden nasıl çalıştığını binanın içine girerek keşfedin.
-      </p>
-      <button id="btn-hero-start" type="button" class="hero-scroll-cue"
-        title="İlk durağa ilerle (veya fare tekerleğiyle aşağı kaydırın)">
-        <span class="hero-arrow" aria-hidden="true">↓</span>
-        <span>Gezmek için aşağı kaydırın</span>
-      </button>
+    <!-- Açılış Portalı: Tam ekran derin lacivert maskeli başlık, kaydırdıkça harflerin içinden 3D sahneye geçer -->
+    <section id="hero-portal" class="hero-portal" aria-label="Giriş Başlığı">
+      <h1 class="sr-only">Bir Veri Merkezi Nasıl Çalışır?</h1>
+      <svg class="portal-svg" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <mask id="hero-text-mask" maskUnits="userSpaceOnUse">
+            <rect x="-50%" y="-50%" width="200%" height="200%" fill="white" />
+            <g id="portal-mask-group" class="portal-mask-group">
+              <text x="50%" y="37%" text-anchor="middle" dominant-baseline="central" fill="black"
+                class="portal-mask-line portal-mask-line-top">
+                BİR VERİ MERKEZİ
+              </text>
+              <text x="50%" y="49%" text-anchor="middle" dominant-baseline="central" fill="black"
+                class="portal-mask-line portal-mask-line-bottom">
+                NASIL ÇALIŞIR?
+              </text>
+            </g>
+          </mask>
+        </defs>
+        <rect x="0" y="0" width="100%" height="100%" fill="#060b16" mask="url(#hero-text-mask)" />
+      </svg>
+
+      <div id="portal-copy" class="portal-copy">
+        <div class="portal-eyebrow">İNTERAKTİF 3D DENEYİM</div>
+        <p class="portal-sub">
+          Kullandığımız uygulamaların, sitelerin ve bulut verilerinin 7/24 hiç kesilmeden nasıl çalıştığını binanın içine girerek keşfedin.
+        </p>
+        <div class="portal-pills" aria-hidden="true">
+          <span>Tier-III %99.982</span>
+          <span>24 Adımlı 3D Tur</span>
+          <span>Canlı Kroki &amp; Ses</span>
+        </div>
+        <button id="btn-hero-start" type="button" class="hero-scroll-cue portal-scroll-cue"
+          title="İlk durağa ilerle (veya fare tekerleğiyle aşağı kaydırın)">
+          <span class="hero-arrow" aria-hidden="true">↓</span>
+          <span>Gezmek için aşağı kaydırın</span>
+        </button>
+      </div>
     </section>
 
     <!-- Kaydırmalı Sahne Anlatım Kartı (Sadece sunum/tur modunda aktif sahneye göre konumlanır) -->

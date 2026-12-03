@@ -8,6 +8,8 @@ const _rayMouse = new THREE.Vector2();
 const _lookDir = new THREE.Vector3();
 const _tourPos = new THREE.Vector3();
 const _tourLook = new THREE.Vector3();
+const _distantIntroPos = new THREE.Vector3(-36.5, 15.2, 46.5);
+const _distantIntroLook = new THREE.Vector3(-2.5, 2.2, 1.5);
 
 // Tam 7 Bölümlü Tier-III Rehberli Tur Yolu (Seçenek A: NOC -> Lobi Ana Kapıdan Açık Havaya Çıkış)
 const TOUR_STAGE_STOPS = [0.0, 0.0351, 0.1228, 0.2105, 0.3158, 0.4386, 0.5263, 0.5789, 0.7018, 0.9298, 1.0];
@@ -259,7 +261,13 @@ export function createNavigationController({
   function applyTourPose(t) {
     tourPosCurve.getPoint(t, _tourPos);
     tourLookCurve.getPoint(t, _tourLook);
-    camera.position.copy(_tourPos);
+    if (t < 0.022) {
+      const blend = THREE.MathUtils.smoothstep(t, 0, 0.022);
+      camera.position.lerpVectors(_distantIntroPos, _tourPos, blend);
+      _tourLook.lerpVectors(_distantIntroLook, _tourLook, blend);
+    } else {
+      camera.position.copy(_tourPos);
+    }
     camera.lookAt(_tourLook);
     onTourProgress?.(t);
   }

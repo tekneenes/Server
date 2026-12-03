@@ -198,7 +198,9 @@ function init() {
   }
 
   // DOM HUD References
-  const heroIntroEl = document.getElementById('hero-intro');
+  const heroPortalEl = document.getElementById('hero-portal');
+  const portalMaskGroupEl = document.getElementById('portal-mask-group');
+  const portalCopyEl = document.getElementById('portal-copy');
   const btnHeroStart = document.getElementById('btn-hero-start');
   const storyOverlayEl = document.getElementById('story-overlay');
   const storyBadgeEl = document.getElementById('story-badge');
@@ -277,7 +279,7 @@ function init() {
   const STORY_BEATS = [
     {
       id: 'campus-tier3',
-      min: 0.02,
+      min: 0.022,
       max: 0.075,
       pos: 'bottom-right',
       badge: '01 · TEMEL KAVRAMLAR',
@@ -772,9 +774,30 @@ function init() {
   }
 
   function updateHeroIntroState() {
-    if (!heroIntroEl) return;
-    const hideHero = devUiEnabled || currentMode !== 'tour' || currentTourT > 0.014;
-    heroIntroEl.classList.toggle('hero-hidden', hideHero);
+    if (heroPortalEl) {
+      const showPortal = !devUiEnabled && currentMode === 'tour' && currentTourT < 0.022;
+      if (showPortal) {
+        const p = THREE.MathUtils.clamp(currentTourT / 0.022, 0, 1);
+        const scale = 1 + Math.pow(p, 1.75) * 26;
+        const copyAlpha = 1 - THREE.MathUtils.clamp(p * 3.4, 0, 1);
+        const portalAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.56, 1.0);
+
+        heroPortalEl.hidden = false;
+        heroPortalEl.style.opacity = portalAlpha.toFixed(3);
+        if (portalMaskGroupEl) {
+          portalMaskGroupEl.style.transform = `scale(${scale.toFixed(3)})`;
+        }
+        if (portalCopyEl) {
+          portalCopyEl.style.opacity = copyAlpha.toFixed(3);
+          portalCopyEl.style.transform = `translateX(-50%) translateY(${(p * 42).toFixed(1)}px)`;
+        }
+        if (btnHeroStart) {
+          btnHeroStart.style.pointerEvents = copyAlpha > 0.15 ? 'auto' : 'none';
+        }
+      } else {
+        heroPortalEl.hidden = true;
+      }
+    }
 
     if (!storyOverlayEl) return;
     const showStory = !devUiEnabled && currentMode === 'tour';
