@@ -200,7 +200,7 @@ function init() {
   // DOM HUD References
   const heroPortalEl = document.getElementById('hero-portal');
   const portalMaskGroupEl = document.getElementById('portal-mask-group');
-  const portalBottomLineEl = document.getElementById('portal-bottom-line');
+  const portalBottomMeasureEl = document.getElementById('portal-bottom-measure');
   const portalCopyEl = document.getElementById('portal-copy');
   const btnHeroStart = document.getElementById('btn-hero-start');
   const storyOverlayEl = document.getElementById('story-overlay');
@@ -783,18 +783,19 @@ function init() {
     portalMaskGroupEl.style.transform = 'none';
     if (portalCopyEl) portalCopyEl.style.transform = 'translateX(-50%)';
 
-    let cx = window.innerWidth * 0.56;
-    let cy = window.innerHeight * 0.48;
+    let cx = window.innerWidth * 0.535;
+    let cy = window.innerHeight * 0.49;
     try {
-      if (portalBottomLineEl) {
-        const txt = portalBottomLineEl.textContent || '';
-        const idx = txt.indexOf('Ç');
-        if (idx >= 0) {
-          const ext = portalBottomLineEl.getExtentOfChar(idx);
+      if (portalBottomMeasureEl) {
+        const txt = portalBottomMeasureEl.textContent || '';
+        const cIdx = txt.indexOf('Ç');
+        const aIdx = txt.indexOf('A', Math.max(0, cIdx));
+        if (aIdx >= 0) {
+          const ext = portalBottomMeasureEl.getExtentOfChar(aIdx);
           if (ext && ext.width > 0 && ext.height > 0) {
-            // Target the solid left spine of 'Ç' (right near viewport center)
-            cx = ext.x + ext.width * 0.15;
-            cy = ext.y + ext.height * 0.43;
+            // Target the wide solid crossbar of 'A' in 'ÇALIŞIR?'
+            cx = ext.x + ext.width * 0.5;
+            cy = ext.y + ext.height * 0.66;
           }
         }
       }
@@ -815,6 +816,11 @@ function init() {
     portalOriginDirty = false;
   }
 
+  document.fonts?.ready?.then(() => {
+    portalOriginDirty = true;
+    syncPortalZoomOrigin();
+  });
+
   function updateHeroIntroState() {
     if (heroPortalEl) {
       const showPortal = !devUiEnabled && currentMode === 'tour' && currentTourT < 0.022;
@@ -823,11 +829,10 @@ function init() {
         syncPortalZoomOrigin();
 
         const p = THREE.MathUtils.clamp(currentTourT / 0.022, 0, 1);
-        const scale = 1 + Math.pow(p, 2.2) * 185;
-        const copyAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.04, 0.34);
-        const portalAlpha = p > 0.94 ? 1 - THREE.MathUtils.smoothstep(p, 0.94, 1.0) : 1;
+        const scale = 1 + Math.pow(p, 2.0) * 160;
+        const copyAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.04, 0.30);
 
-        heroPortalEl.style.opacity = portalAlpha.toFixed(3);
+        heroPortalEl.style.opacity = '1';
         if (portalMaskGroupEl) {
           portalMaskGroupEl.style.transform = `scale(${scale.toFixed(3)})`;
         }

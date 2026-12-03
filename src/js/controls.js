@@ -259,13 +259,16 @@ export function createNavigationController({
   });
 
   function applyTourPose(t) {
-    tourPosCurve.getPoint(t, _tourPos);
-    tourLookCurve.getPoint(t, _tourLook);
     if (t < 0.022) {
       const blend = THREE.MathUtils.smoothstep(t, 0, 0.022);
+      tourPosCurve.getPoint(0, _tourPos);
+      tourLookCurve.getPoint(0, _tourLook);
       camera.position.lerpVectors(_distantIntroPos, _tourPos, blend);
       _tourLook.lerpVectors(_distantIntroLook, _tourLook, blend);
     } else {
+      const curveT = THREE.MathUtils.clamp((t - 0.022) / (1 - 0.022), 0, 1);
+      tourPosCurve.getPoint(curveT, _tourPos);
+      tourLookCurve.getPoint(curveT, _tourLook);
       camera.position.copy(_tourPos);
     }
     camera.lookAt(_tourLook);
