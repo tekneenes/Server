@@ -709,15 +709,13 @@ function init() {
       ],
     },
   ];
-  let activeStoryId = '';
+  let shownStoryId = '';
+  let pendingStory = null;
   let storyExitTimer = null;
 
   function renderStoryBeat(beat, beatIdx) {
-    if (storyExitTimer) {
-      clearTimeout(storyExitTimer);
-      storyExitTimer = null;
-    }
-    storyOverlayEl.classList.remove('story-visible');
+    shownStoryId = beat.id;
+    storyOverlayEl.classList.remove('story-visible', 'story-leaving');
     storyOverlayEl.dataset.pos = beat.pos || 'bottom-right';
     storyBadgeEl.textContent = beat.badge;
     if (storyCounterEl) {
@@ -764,7 +762,7 @@ function init() {
     storyOverlayEl.hidden = false;
     void storyOverlayEl.offsetWidth;
     requestAnimationFrame(() => {
-      if (activeStoryId === beat.id) {
+      if (shownStoryId === beat.id && !storyOverlayEl.classList.contains('story-leaving')) {
         storyOverlayEl.classList.add('story-visible');
       }
     });
@@ -781,25 +779,62 @@ function init() {
       ? STORY_BEATS.findIndex((b) => currentTourT >= b.min && currentTourT < b.max)
       : -1;
     const beat = beatIdx >= 0 ? STORY_BEATS[beatIdx] : null;
+    const desiredId = beat ? beat.id : '';
 
-    if (!beat) {
-      if (activeStoryId !== '') {
-        activeStoryId = '';
-        storyOverlayEl.classList.remove('story-visible', 'has-actions');
-        if (storyExitTimer) clearTimeout(storyExitTimer);
-        storyExitTimer = setTimeout(() => {
-          if (activeStoryId === '') {
-            storyOverlayEl.hidden = true;
-          }
-          storyExitTimer = null;
-        }, 280);
+    // Immediate hide when switching to Developer/Explore UI or leaving Tour mode
+    if (!showStory) {
+      if (storyExitTimer) {
+        clearTimeout(storyExitTimer);
+        storyExitTimer = null;
+      }
+      pendingStory = null;
+      shownStoryId = '';
+      storyOverlayEl.classList.remove('story-visible', 'story-leaving', 'has-actions');
+      storyOverlayEl.hidden = true;
+      return;
+    }
+
+    if (desiredId === shownStoryId) {
+      pendingStory = beat ? { beat, beatIdx } : null;
+      if (storyExitTimer && beat) {
+        clearTimeout(storyExitTimer);
+        storyExitTimer = null;
+        storyOverlayEl.classList.remove('story-leaving');
+        storyOverlayEl.classList.add('story-visible');
       }
       return;
     }
 
-    if (beat.id !== activeStoryId) {
-      activeStoryId = beat.id;
-      renderStoryBeat(beat, beatIdx);
+    // Nothing currently visible -> enter immediately with staggered reveal
+    if (storyOverlayEl.hidden || shownStoryId === '') {
+      if (storyExitTimer) {
+        clearTimeout(storyExitTimer);
+        storyExitTimer = null;
+      }
+      pendingStory = null;
+      if (beat) {
+        renderStoryBeat(beat, beatIdx);
+      }
+      return;
+    }
+
+    // Current beat is visible -> animate out smoothly first, then reveal next beat (or hide)
+    pendingStory = beat ? { beat, beatIdx } : null;
+    if (!storyExitTimer) {
+      storyOverlayEl.classList.remove('story-visible', 'has-actions');
+      storyOverlayEl.classList.add('story-leaving');
+      storyExitTimer = setTimeout(() => {
+        storyExitTimer = null;
+        storyOverlayEl.classList.remove('story-leaving');
+        if (pendingStory) {
+          const next = pendingStory;
+          pendingStory = null;
+          renderStoryBeat(next.beat, next.beatIdx);
+        } else {
+          shownStoryId = '';
+          storyOverlayEl.hidden = true;
+        }
+      }, 220);
     }
   }
 
