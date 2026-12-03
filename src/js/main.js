@@ -253,13 +253,16 @@ function init() {
   window.addEventListener('wheel', handleFirstUserGesture, { passive: true });
 
   if (btnToggleAudio) {
+    const audioLabel = btnToggleAudio.querySelector('.quick-btn-label');
     btnToggleAudio.addEventListener('click', () => {
       audio.unlock();
       const nextMuted = !audio.isMuted();
       audio.setMuted(nextMuted);
       btnToggleAudio.classList.toggle('muted', nextMuted);
       btnToggleAudio.setAttribute('aria-pressed', String(!nextMuted));
-      btnToggleAudio.textContent = nextMuted ? '🔇 Sessiz' : '🔊 Ses Açık';
+      const label = nextMuted ? 'Sessiz' : 'Ses Açık';
+      if (audioLabel) audioLabel.textContent = label;
+      else btnToggleAudio.textContent = label;
     });
   }
 
@@ -1115,10 +1118,13 @@ function init() {
   });
 
   // Developer UI Toggle (hidden by default; type `dev` or `dev()` in browser DevTools Console to show/hide controls)
+  const exploreLabel = btnToggleExplore?.querySelector('.quick-btn-label');
   function syncExploreToggleBtn() {
     if (!btnToggleExplore) return;
     btnToggleExplore.setAttribute('aria-pressed', String(devUiEnabled));
-    btnToggleExplore.textContent = devUiEnabled ? '🎬 Tura Dön' : '🧭 Serbest Keşif';
+    const label = devUiEnabled ? 'Tura Dön' : 'Serbest Keşif';
+    if (exploreLabel) exploreLabel.textContent = label;
+    else btnToggleExplore.textContent = label;
     btnToggleExplore.title = devUiEnabled
       ? 'Sade rehberli tur görünümüne geri dön'
       : 'Serbest kamera, FPS yürüme ve 2D kat krokisi kontrollerini aç';

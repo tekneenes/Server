@@ -1223,30 +1223,49 @@ body.dev-ui .story-overlay {
 .audio-toggle-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid rgba(56, 189, 248, 0.34);
-  background: rgba(8, 13, 22, 0.78);
-  color: #e0f2fe;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.03em;
+  background: rgba(8, 13, 22, 0.8);
+  color: #f1f5f9;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   backdrop-filter: blur(10px);
   cursor: pointer;
   transition: transform 150ms ease, border-color 150ms ease, background 150ms ease, color 150ms ease;
 }
 
+.audio-toggle-btn .quick-icon {
+  flex-shrink: 0;
+  color: var(--accent-strong);
+}
+
 .audio-toggle-btn:hover {
   transform: translateY(-1px);
   border-color: rgba(56, 189, 248, 0.72);
-  background: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.94);
 }
 
 .audio-toggle-btn.muted {
   border-color: rgba(148, 163, 184, 0.3);
   color: #94a3b8;
+}
+
+.audio-toggle-btn.muted .quick-icon {
+  color: #94a3b8;
+}
+
+.audio-toggle-btn.muted .audio-wave,
+.audio-toggle-btn:not(.muted) .audio-mute-slash {
+  display: none;
+}
+
+.explore-toggle-btn[aria-pressed='false'] .icon-tour-svg,
+.explore-toggle-btn[aria-pressed='true'] .icon-explore-svg {
+  display: none;
 }
 
 .explore-toggle-btn[aria-pressed='true'] {
@@ -1272,12 +1291,72 @@ body.dev-ui .floating-quick-bar {
 }
 
 @media (max-width: 720px) {
+  .floating-quick-bar {
+    left: 12px;
+    bottom: 12px;
+    gap: 6px;
+  }
   .audio-toggle-btn {
-    padding: 6px 10px;
-    font-size: 11px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    gap: 6px;
+  }
+  .audio-toggle-btn .quick-icon {
+    width: 13px;
+    height: 13px;
+  }
+  .story-overlay {
+    width: calc(100vw - 20px);
+    left: 10px;
+    right: 10px;
+    padding: 12px 14px;
+  }
+  .story-overlay::before {
+    inset: -70px -20px -60px -20px;
   }
   .story-overlay[data-pos='bottom-right'],
   .story-overlay[data-pos='bottom-left'] {
-    bottom: 66px;
+    left: 10px;
+    right: 10px;
+    bottom: 54px;
+  }
+  .story-progress-track {
+    width: min(160px, 48%);
+    margin-bottom: 7px;
+  }
+  .story-badge {
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .story-badge::before {
+    width: 14px;
+  }
+  .story-counter {
+    font-size: 10.5px;
+    padding: 2px 8px;
+  }
+  .story-title {
+    margin: 6px 0 9px;
+    font-size: clamp(20px, 5.4vw, 24px);
+    line-height: 1.12;
+  }
+  .story-body {
+    gap: 7px;
+  }
+  .story-point {
+    padding-left: 10px;
+    font-size: 13px;
+    line-height: 1.42;
+  }
+  .story-actions {
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .story-action-btn {
+    padding: 8px 13px;
+    font-size: 12.5px;
   }
 }
