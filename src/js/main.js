@@ -312,7 +312,7 @@ function init() {
       id: 'lobby-noc-gate',
       min: 0.104,
       max: 0.125,
-      pos: 'top-right',
+      pos: 'bottom-right',
       badge: '03 · İZLEME BÖLGESİ',
       title: 'Kontrol Merkezi (NOC) Girişi',
       points: [
@@ -330,7 +330,7 @@ function init() {
       id: 'lobby-mantrap-gate',
       min: 0.125,
       max: 0.162,
-      pos: 'top-left',
+      pos: 'bottom-right',
       badge: '04 · ÇİFT KAPILI GEÇİŞ',
       title: 'Güvenlik Bölmesi (Mantrap)',
       points: [
