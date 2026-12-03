@@ -200,6 +200,7 @@ function init() {
   // DOM HUD References
   const heroPortalEl = document.getElementById('hero-portal');
   const portalMaskGroupEl = document.getElementById('portal-mask-group');
+  const portalBottomLineEl = document.getElementById('portal-bottom-line');
   const portalCopyEl = document.getElementById('portal-copy');
   const btnHeroStart = document.getElementById('btn-hero-start');
   const storyOverlayEl = document.getElementById('story-overlay');
@@ -773,16 +774,58 @@ function init() {
     });
   }
 
+  let portalOriginDirty = true;
+
+  function syncPortalZoomOrigin() {
+    if (!portalOriginDirty || !heroPortalEl || heroPortalEl.hidden || !portalMaskGroupEl) return;
+    const prevMaskTf = portalMaskGroupEl.style.transform;
+    const prevCopyTf = portalCopyEl ? portalCopyEl.style.transform : '';
+    portalMaskGroupEl.style.transform = 'none';
+    if (portalCopyEl) portalCopyEl.style.transform = 'translateX(-50%)';
+
+    let cx = window.innerWidth * 0.56;
+    let cy = window.innerHeight * 0.48;
+    try {
+      if (portalBottomLineEl) {
+        const txt = portalBottomLineEl.textContent || '';
+        const idx = txt.indexOf('I', Math.max(0, txt.indexOf('Ç')));
+        if (idx >= 0) {
+          const ext = portalBottomLineEl.getExtentOfChar(idx);
+          if (ext && ext.width > 0 && ext.height > 0) {
+            cx = ext.x + ext.width * 0.5;
+            cy = ext.y + ext.height * 0.5;
+          }
+        }
+      }
+    } catch {
+      // Fallback to estimated coordinates if SVG glyph box is unavailable
+    }
+
+    portalMaskGroupEl.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+    if (portalCopyEl) {
+      const copyRect = portalCopyEl.getBoundingClientRect();
+      if (copyRect.width > 0) {
+        portalCopyEl.style.transformOrigin = `${(cx - copyRect.left).toFixed(1)}px ${(cy - copyRect.top).toFixed(1)}px`;
+      }
+    }
+
+    portalMaskGroupEl.style.transform = prevMaskTf;
+    if (portalCopyEl) portalCopyEl.style.transform = prevCopyTf;
+    portalOriginDirty = false;
+  }
+
   function updateHeroIntroState() {
     if (heroPortalEl) {
       const showPortal = !devUiEnabled && currentMode === 'tour' && currentTourT < 0.022;
       if (showPortal) {
-        const p = THREE.MathUtils.clamp(currentTourT / 0.022, 0, 1);
-        const scale = 1 + Math.pow(p, 1.75) * 26;
-        const copyAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.04, 0.36);
-        const portalAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.56, 1.0);
-
         heroPortalEl.hidden = false;
+        syncPortalZoomOrigin();
+
+        const p = THREE.MathUtils.clamp(currentTourT / 0.022, 0, 1);
+        const scale = 1 + Math.pow(p, 2.2) * 145;
+        const copyAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.04, 0.34);
+        const portalAlpha = p > 0.94 ? 1 - THREE.MathUtils.smoothstep(p, 0.94, 1.0) : 1;
+
         heroPortalEl.style.opacity = portalAlpha.toFixed(3);
         if (portalMaskGroupEl) {
           portalMaskGroupEl.style.transform = `scale(${scale.toFixed(3)})`;
@@ -1247,6 +1290,8 @@ function init() {
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
+    portalOriginDirty = true;
+    syncPortalZoomOrigin();
   };
   window.addEventListener('resize', onResize);
 
