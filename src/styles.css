@@ -795,7 +795,7 @@ body.dev-ui .hero-portal {
 
 .portal-mask-group {
   transform-box: view-box;
-  transform-origin: 50% 37%;
+  transform-origin: 50% 42%;
   will-change: transform;
 }
 
@@ -816,8 +816,9 @@ body.dev-ui .hero-portal {
 .portal-copy {
   position: absolute;
   left: 50%;
-  top: 59%;
+  top: 58%;
   transform: translateX(-50%);
+  transform-origin: 50% -55%;
   width: min(640px, 88vw);
   display: flex;
   flex-direction: column;

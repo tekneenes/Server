@@ -779,7 +779,7 @@ function init() {
       if (showPortal) {
         const p = THREE.MathUtils.clamp(currentTourT / 0.022, 0, 1);
         const scale = 1 + Math.pow(p, 1.75) * 26;
-        const copyAlpha = 1 - THREE.MathUtils.clamp(p * 3.4, 0, 1);
+        const copyAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.08, 0.52);
         const portalAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.56, 1.0);
 
         heroPortalEl.hidden = false;
@@ -789,7 +789,7 @@ function init() {
         }
         if (portalCopyEl) {
           portalCopyEl.style.opacity = copyAlpha.toFixed(3);
-          portalCopyEl.style.transform = `translateX(-50%) translateY(${(p * 42).toFixed(1)}px)`;
+          portalCopyEl.style.transform = `translateX(-50%) scale(${scale.toFixed(3)})`;
         }
         if (btnHeroStart) {
           btnHeroStart.style.pointerEvents = copyAlpha > 0.15 ? 'auto' : 'none';
