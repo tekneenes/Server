@@ -90,6 +90,42 @@
       </div>
     </section>
 
+    <!-- Kapanış Portalı (24. Adım): İlk girişin tam tersi olarak harften geri çıkıp final ekranına oturur -->
+    <section id="finale-portal" class="hero-portal finale-portal" hidden aria-label="Büyük Final">
+      <svg class="portal-svg" width="100%" height="100%" aria-hidden="true">
+        <defs>
+          <mask id="finale-text-mask" maskUnits="userSpaceOnUse">
+            <rect x="-50%" y="-50%" width="200%" height="200%" fill="white" />
+            <g id="finale-mask-group" class="portal-mask-group">
+              <text x="50%" y="36%" text-anchor="middle" dominant-baseline="central" fill="black"
+                class="portal-mask-line portal-mask-line-top">
+                BİR VERİ MERKEZİ
+              </text>
+              <text x="50%" y="48%" text-anchor="middle" dominant-baseline="central" fill="black"
+                class="portal-mask-line portal-mask-line-bottom">
+                BÖYLE ÇALIŞIR.
+              </text>
+            </g>
+          </mask>
+        </defs>
+        <rect x="0" y="0" width="100%" height="100%" fill="#060b16" mask="url(#finale-text-mask)" />
+        <text id="finale-bottom-measure" x="50%" y="48%" text-anchor="middle" dominant-baseline="central" fill="none"
+          stroke="none" class="portal-mask-line portal-mask-line-bottom">BÖYLE ÇALIŞIR.</text>
+      </svg>
+
+      <div id="finale-copy" class="portal-copy finale-copy">
+        <div class="portal-eyebrow">24 / 24 · BÜYÜK FİNAL · %99.982 TİER-III</div>
+        <p class="portal-sub">
+          Girişteki çift güvenlik kapısından sunucu soğutmasına, çift trafodan yedekli UPS ve jeneratörlere kadar hiçbir bileşen tek arıza noktası oluşturmaz. Artık tüm tesisi serbestçe keşfedebilirsiniz.
+        </p>
+        <div id="finale-actions" class="finale-actions">
+          <button id="btn-finale-orbit" type="button" class="story-action-btn primary">Serbest Moda Geç →</button>
+          <button id="btn-finale-walk" type="button" class="story-action-btn">İçinde Yürü (FPS)</button>
+          <button id="btn-finale-restart" type="button" class="story-action-btn">↺ Başa Dön</button>
+        </div>
+      </div>
+    </section>
+
     <!-- Kaydırmalı Sahne Anlatım Kartı (Sadece sunum/tur modunda aktif sahneye göre konumlanır) -->
     <aside id="story-overlay" class="story-overlay" data-pos="bottom-right" hidden aria-live="polite">
       <div class="story-progress-track" aria-hidden="true">

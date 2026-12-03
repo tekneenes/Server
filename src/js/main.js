@@ -204,6 +204,14 @@ function init() {
   const portalCopyEl = document.getElementById('portal-copy');
   const portalQuickActionsEl = document.getElementById('portal-quick-actions');
   const btnHeroStart = document.getElementById('btn-hero-start');
+  const finalePortalEl = document.getElementById('finale-portal');
+  const finaleMaskGroupEl = document.getElementById('finale-mask-group');
+  const finaleBottomMeasureEl = document.getElementById('finale-bottom-measure');
+  const finaleCopyEl = document.getElementById('finale-copy');
+  const finaleActionsEl = document.getElementById('finale-actions');
+  const btnFinaleOrbit = document.getElementById('btn-finale-orbit');
+  const btnFinaleWalk = document.getElementById('btn-finale-walk');
+  const btnFinaleRestart = document.getElementById('btn-finale-restart');
   const storyOverlayEl = document.getElementById('story-overlay');
   const storyBadgeEl = document.getElementById('story-badge');
   const storyCounterEl = document.getElementById('story-counter');
@@ -675,7 +683,7 @@ function init() {
     {
       id: 'exterior-trafo-gen',
       min: 0.938,
-      max: 0.968,
+      max: 0.974,
       pos: 'bottom-right',
       badge: '23 · DIŞ SAHA · ENERJİ & JENERATÖR',
       title: 'Yüksek Gerilim Trafosu & Dev Jeneratörler',
@@ -690,29 +698,8 @@ function init() {
         },
       ],
     },
-    {
-      id: 'campus-tier3-finale',
-      min: 0.968,
-      max: 1.01,
-      pos: 'bottom-right',
-      badge: '24 · BÜYÜK FİNAL · TİER-III ÖZET',
-      title: 'Hiç Durmayan Altyapı: Tier-III Özeti',
-      points: [
-        {
-          label: 'Tek Nokta Arızasına Yer Yok (%99.982):',
-          text: 'Girişteki çift güvenlik kapısından sunucu soğutmasına, çift trafodan yedekli UPS ve jeneratörlere kadar her kritik sistem en az bir yedeğe sahiptir.',
-        },
-        {
-          label: 'Artık Serbestçe Gezebilirsiniz:',
-          text: 'Aşağıdaki butonlardan birine basarak tüm kontrol panellerini açabilir, Çatı Kesiti ve 2D Kroki ile dilediğiniz odaya gidip ekipmanlara tıklayabilirsiniz.',
-        },
-      ],
-      actions: [
-        { label: 'Serbest Moda Geç →', mode: 'orbit', primary: true },
-        { label: 'İçinde Yürü (FPS)', mode: 'walk', primary: false },
-      ],
-    },
   ];
+  const TOTAL_STORY_STEPS = STORY_BEATS.length + 1;
   let shownStoryId = '';
   let pendingStory = null;
   let storyExitTimer = null;
@@ -723,10 +710,10 @@ function init() {
     storyOverlayEl.dataset.pos = beat.pos || 'bottom-right';
     storyBadgeEl.textContent = beat.badge;
     if (storyCounterEl) {
-      storyCounterEl.textContent = `${String(beatIdx + 1).padStart(2, '0')} / ${String(STORY_BEATS.length).padStart(2, '0')}`;
+      storyCounterEl.textContent = `${String(beatIdx + 1).padStart(2, '0')} / ${String(TOTAL_STORY_STEPS).padStart(2, '0')}`;
     }
     if (storyProgressFillEl) {
-      const pct = Math.round(((beatIdx + 1) / STORY_BEATS.length) * 100);
+      const pct = Math.round(((beatIdx + 1) / TOTAL_STORY_STEPS) * 100);
       storyProgressFillEl.style.width = `${pct}%`;
     }
     storyTitleEl.textContent = beat.title;
@@ -814,9 +801,53 @@ function init() {
     portalOriginDirty = false;
   }
 
+  let finaleOriginDirty = true;
+
+  function syncFinaleZoomOrigin() {
+    if (!finaleOriginDirty || !finalePortalEl || finalePortalEl.hidden || !finaleMaskGroupEl) return;
+    const prevMaskTf = finaleMaskGroupEl.style.transform;
+    const prevCopyTf = finaleCopyEl ? finaleCopyEl.style.transform : '';
+    finaleMaskGroupEl.style.transform = 'none';
+    if (finaleCopyEl) finaleCopyEl.style.transform = 'translateX(-50%)';
+
+    let cx = window.innerWidth * 0.535;
+    let cy = window.innerHeight * 0.49;
+    try {
+      if (finaleBottomMeasureEl) {
+        const txt = finaleBottomMeasureEl.textContent || '';
+        const cIdx = txt.indexOf('Ç');
+        const aIdx = txt.indexOf('A', Math.max(0, cIdx));
+        if (aIdx >= 0) {
+          const ext = finaleBottomMeasureEl.getExtentOfChar(aIdx);
+          if (ext && ext.width > 0 && ext.height > 0) {
+            // Target the wide solid crossbar of 'A' in 'BÖYLE ÇALIŞIR.'
+            cx = ext.x + ext.width * 0.5;
+            cy = ext.y + ext.height * 0.66;
+          }
+        }
+      }
+    } catch {
+      // Fallback to estimated coordinates if SVG glyph box is unavailable
+    }
+
+    finaleMaskGroupEl.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
+    if (finaleCopyEl) {
+      const copyRect = finaleCopyEl.getBoundingClientRect();
+      if (copyRect.width > 0) {
+        finaleCopyEl.style.transformOrigin = `${(cx - copyRect.left).toFixed(1)}px ${(cy - copyRect.top).toFixed(1)}px`;
+      }
+    }
+
+    finaleMaskGroupEl.style.transform = prevMaskTf;
+    if (finaleCopyEl) finaleCopyEl.style.transform = prevCopyTf;
+    finaleOriginDirty = false;
+  }
+
   document.fonts?.ready?.then(() => {
     portalOriginDirty = true;
+    finaleOriginDirty = true;
     syncPortalZoomOrigin();
+    syncFinaleZoomOrigin();
   });
 
   function updateHeroIntroState() {
@@ -846,6 +877,33 @@ function init() {
         }
       } else {
         heroPortalEl.hidden = true;
+      }
+    }
+
+    if (finalePortalEl) {
+      const showFinale = !devUiEnabled && currentMode === 'tour' && currentTourT > 0.976;
+      if (showFinale) {
+        finalePortalEl.hidden = false;
+        syncFinaleZoomOrigin();
+
+        const q = THREE.MathUtils.clamp((currentTourT - 0.976) / (1 - 0.976), 0, 1);
+        const inv = 1 - q;
+        const scale = 1 + Math.pow(inv, 2.0) * 160;
+        const copyAlpha = THREE.MathUtils.smoothstep(q, 0.66, 0.98);
+
+        finalePortalEl.style.opacity = '1';
+        if (finaleMaskGroupEl) {
+          finaleMaskGroupEl.style.transform = `scale(${scale.toFixed(3)})`;
+        }
+        if (finaleCopyEl) {
+          finaleCopyEl.style.opacity = copyAlpha.toFixed(3);
+          finaleCopyEl.style.transform = `translateX(-50%) scale(${scale.toFixed(3)})`;
+        }
+        if (finaleActionsEl) {
+          finaleActionsEl.style.pointerEvents = copyAlpha > 0.25 ? 'auto' : 'none';
+        }
+      } else {
+        finalePortalEl.hidden = true;
       }
     }
 
@@ -1227,6 +1285,25 @@ function init() {
     });
   }
 
+  if (btnFinaleOrbit) {
+    btnFinaleOrbit.addEventListener('click', () => {
+      setDevUi(true);
+      nav.setMode('orbit');
+    });
+  }
+  if (btnFinaleWalk) {
+    btnFinaleWalk.addEventListener('click', () => {
+      setDevUi(true);
+      nav.setMode('walk');
+    });
+  }
+  if (btnFinaleRestart) {
+    btnFinaleRestart.addEventListener('click', () => {
+      if (nav.getMode() !== 'tour') nav.setMode('tour');
+      nav.setTourProgress(0);
+    });
+  }
+
   syncExploreToggleBtn();
   exploreToggleBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1298,7 +1375,9 @@ function init() {
     renderer.setSize(w, h);
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 1.5));
     portalOriginDirty = true;
+    finaleOriginDirty = true;
     syncPortalZoomOrigin();
+    syncFinaleZoomOrigin();
   };
   window.addEventListener('resize', onResize);
 

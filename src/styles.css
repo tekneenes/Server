@@ -895,6 +895,21 @@ body.dev-ui .hero-portal {
   margin-top: 14px !important;
 }
 
+.finale-copy .portal-eyebrow,
+.finale-copy .portal-sub {
+  opacity: 1;
+  animation: none;
+}
+
+.finale-actions {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: auto;
+}
+
 @media (max-width: 720px) {
   .portal-copy {
     top: 56vh;
