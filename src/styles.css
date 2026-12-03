@@ -924,36 +924,43 @@ body.dev-ui .hero-intro .hero-scroll-cue {
   }
 }
 
-/* Sahne Bazlı Sade Anlatım Kartı (Scrollytelling) */
+/* Sahne Bazlı Kartsız, Büyük Tipografili Anlatım (Hero Tarzı Scrollytelling) */
 .story-overlay {
   position: absolute;
   z-index: 9;
-  width: min(465px, 90vw);
-  padding: 20px 22px 20px;
-  border-radius: 16px;
-  background: radial-gradient(
-    ellipse 120% 90% at 15% 0%,
-    rgba(14, 30, 52, 0.94) 0%,
-    rgba(6, 11, 20, 0.91) 70%
-  );
-  border: 1px solid rgba(56, 189, 248, 0.42);
-  box-shadow:
-    0 24px 56px rgba(2, 6, 14, 0.62),
-    0 0 28px rgba(14, 165, 233, 0.12),
-    inset 0 1px 0 rgba(125, 211, 252, 0.18);
-  backdrop-filter: blur(14px);
-  overflow: hidden;
+  width: min(580px, 90vw);
+  padding: clamp(18px, 2.4vh, 28px) clamp(20px, 2.8vw, 34px);
+  background: none;
+  border: none;
+  box-shadow: none;
   pointer-events: none;
   opacity: 0;
-  transform: translateY(18px) scale(0.985);
+  transform: translateY(18px);
   transition:
-    opacity 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 340ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Keskin kenar/kutu oluşturmadan sahneye yumuşakça sönümlenen karartma */
+.story-overlay::before {
+  content: '';
+  position: absolute;
+  inset: -120px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 68% 64% at 50% 52%,
+    rgba(6, 11, 20, 0.90) 0%,
+    rgba(6, 11, 20, 0.72) 38%,
+    rgba(6, 11, 20, 0.36) 62%,
+    rgba(6, 11, 20, 0.08) 78%,
+    rgba(6, 11, 20, 0) 90%
+  );
 }
 
 .story-overlay.story-visible {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
 }
 
 .story-overlay.has-actions {
@@ -966,39 +973,40 @@ body.dev-ui .story-overlay {
 }
 
 .story-overlay[data-pos='bottom-right'] {
-  right: clamp(18px, 3vw, 38px);
-  bottom: clamp(18px, 3.6vh, 38px);
+  right: clamp(14px, 2.8vw, 38px);
+  bottom: clamp(14px, 3vh, 34px);
 }
 
 .story-overlay[data-pos='bottom-left'] {
-  left: clamp(18px, 3vw, 38px);
-  bottom: clamp(18px, 3.6vh, 38px);
+  left: clamp(14px, 2.8vw, 38px);
+  bottom: clamp(14px, 3vh, 34px);
 }
 
 .story-overlay[data-pos='top-left'] {
-  left: clamp(18px, 3vw, 38px);
-  top: clamp(18px, 3.6vh, 38px);
+  left: clamp(14px, 2.8vw, 38px);
+  top: clamp(14px, 3vh, 34px);
 }
 
 .story-overlay[data-pos='top-right'] {
-  right: clamp(18px, 3vw, 38px);
-  top: clamp(18px, 3.6vh, 38px);
+  right: clamp(14px, 2.8vw, 38px);
+  top: clamp(14px, 3vh, 34px);
 }
 
 .story-progress-track {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: rgba(148, 163, 184, 0.14);
+  width: min(220px, 55%);
+  height: 2.5px;
+  margin-bottom: 10px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
 }
 
 .story-progress-fill {
   height: 100%;
   width: 4%;
-  background: linear-gradient(90deg, #0284c7, #38bdf8, #7dd3fc);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #38bdf8, #bae6fd);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
   transition: width 460ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1006,24 +1014,25 @@ body.dev-ui .story-overlay {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .story-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: clamp(12px, 1.05vw, 14px);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   color: #38bdf8;
   text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(6, 11, 20, 0.9);
 }
 
 .story-badge::before {
   content: '';
-  width: 20px;
+  width: 26px;
   height: 2.5px;
   border-radius: 2px;
   background: #38bdf8;
@@ -1032,42 +1041,45 @@ body.dev-ui .story-overlay {
 .story-counter {
   flex-shrink: 0;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  color: #bae6fd;
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.32);
+  color: #e0f2fe;
+  background: rgba(6, 11, 20, 0.56);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  backdrop-filter: blur(6px);
   border-radius: 999px;
-  padding: 2px 9px;
+  padding: 3px 10px;
 }
 
 .story-title {
-  margin: 10px 0 13px;
-  font-size: clamp(20px, 1.9vw, 25px);
+  margin: 10px 0 14px;
+  font-size: clamp(27px, 2.9vw, 40px);
   font-weight: 800;
-  line-height: 1.18;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   color: #f8fafc;
-  text-shadow: 0 2px 14px rgba(4, 9, 18, 0.72);
+  text-shadow: 0 4px 26px rgba(6, 11, 20, 0.88);
 }
 
 .story-body {
   display: flex;
   flex-direction: column;
-  gap: 11px;
+  gap: 12px;
 }
 
 .story-point {
   margin: 0;
-  padding-left: 11px;
-  border-left: 2px solid rgba(56, 189, 248, 0.38);
-  font-size: clamp(13.5px, 1.06vw, 15px);
-  line-height: 1.54;
-  color: #cbd5e1;
+  padding-left: 13px;
+  border-left: 2.5px solid rgba(56, 189, 248, 0.55);
+  font-size: clamp(15px, 1.22vw, 18px);
+  font-weight: 500;
+  line-height: 1.5;
+  color: rgba(241, 245, 249, 0.95);
+  text-shadow: 0 2px 16px rgba(6, 11, 20, 0.92);
 }
 
 .story-point strong {
-  color: #f8fafc;
+  color: #ffffff;
   font-weight: 700;
 }
 
@@ -1075,9 +1087,7 @@ body.dev-ui .story-overlay {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid rgba(148, 163, 184, 0.18);
+  margin-top: 18px;
 }
 
 .story-overlay.story-visible .story-header-row {
