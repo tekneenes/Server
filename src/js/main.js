@@ -788,12 +788,13 @@ function init() {
     try {
       if (portalBottomLineEl) {
         const txt = portalBottomLineEl.textContent || '';
-        const idx = txt.indexOf('I', Math.max(0, txt.indexOf('Ç')));
+        const idx = txt.indexOf('Ç');
         if (idx >= 0) {
           const ext = portalBottomLineEl.getExtentOfChar(idx);
           if (ext && ext.width > 0 && ext.height > 0) {
-            cx = ext.x + ext.width * 0.5;
-            cy = ext.y + ext.height * 0.5;
+            // Target the solid left spine of 'Ç' (right near viewport center)
+            cx = ext.x + ext.width * 0.15;
+            cy = ext.y + ext.height * 0.43;
           }
         }
       }
@@ -822,7 +823,7 @@ function init() {
         syncPortalZoomOrigin();
 
         const p = THREE.MathUtils.clamp(currentTourT / 0.022, 0, 1);
-        const scale = 1 + Math.pow(p, 2.2) * 145;
+        const scale = 1 + Math.pow(p, 2.2) * 185;
         const copyAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.04, 0.34);
         const portalAlpha = p > 0.94 ? 1 - THREE.MathUtils.smoothstep(p, 0.94, 1.0) : 1;
 
