@@ -427,8 +427,8 @@ export function createNavigationController({
   const onWheel = (e) => {
     if (mode !== 'tour') return;
     e.preventDefault();
-    const delta = THREE.MathUtils.clamp(e.deltaY, -140, 140);
-    tourTarget = THREE.MathUtils.clamp(tourTarget + delta * 0.00024, 0, 1);
+    const delta = THREE.MathUtils.clamp(e.deltaY, -110, 110);
+    tourTarget = THREE.MathUtils.clamp(tourTarget + delta * 0.00013, 0, 1);
   };
 
   const onTouchStart = (e) => {
@@ -442,7 +442,7 @@ export function createNavigationController({
     const curY = e.touches[0].clientY;
     const dy = lastTouchY - curY;
     lastTouchY = curY;
-    tourTarget = THREE.MathUtils.clamp(tourTarget + dy * 0.00095, 0, 1);
+    tourTarget = THREE.MathUtils.clamp(tourTarget + dy * 0.00055, 0, 1);
   };
 
   const onTouchEnd = () => {
@@ -591,9 +591,9 @@ export function createNavigationController({
         (keys.ArrowDown || keys.PageDown || keys.ArrowRight ? 1 : 0) -
         (keys.ArrowUp || keys.PageUp || keys.ArrowLeft ? 1 : 0);
       if (keyStep !== 0) {
-        tourTarget = THREE.MathUtils.clamp(tourTarget + keyStep * clampedDt * 0.09, 0, 1);
+        tourTarget = THREE.MathUtils.clamp(tourTarget + keyStep * clampedDt * 0.055, 0, 1);
       }
-      tourProgress = THREE.MathUtils.damp(tourProgress, tourTarget, isSoftwareGl ? 14 : 6.0, clampedDt);
+      tourProgress = THREE.MathUtils.damp(tourProgress, tourTarget, isSoftwareGl ? 14 : 4.8, clampedDt);
       applyTourPose(tourProgress);
       camera.getWorldDirection(_lookDir);
       return Math.atan2(-_lookDir.x, -_lookDir.z);
@@ -687,8 +687,8 @@ export function createNavigationController({
     stepTour,
     nudgeTour(deltaY) {
       if (mode !== 'tour') return;
-      const delta = THREE.MathUtils.clamp(deltaY, -140, 140);
-      tourTarget = THREE.MathUtils.clamp(tourTarget + delta * 0.00024, 0, 1);
+      const delta = THREE.MathUtils.clamp(deltaY, -110, 110);
+      tourTarget = THREE.MathUtils.clamp(tourTarget + delta * 0.00013, 0, 1);
     },
     update,
     dispose,
