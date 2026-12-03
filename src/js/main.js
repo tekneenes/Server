@@ -760,6 +760,7 @@ function init() {
   }
 
   let portalOriginDirty = true;
+  let portalMaxScale = 220;
 
   function syncPortalZoomOrigin() {
     if (!portalOriginDirty || !heroPortalEl || heroPortalEl.hidden || !portalMaskGroupEl) return;
@@ -770,6 +771,8 @@ function init() {
 
     let cx = window.innerWidth * 0.535;
     let cy = window.innerHeight * 0.49;
+    let glyphW = 30;
+    let glyphH = 36;
     try {
       if (portalBottomMeasureEl) {
         const txt = portalBottomMeasureEl.textContent || '';
@@ -779,14 +782,22 @@ function init() {
           const ext = portalBottomMeasureEl.getExtentOfChar(aIdx);
           if (ext && ext.width > 0 && ext.height > 0) {
             // Target the wide solid crossbar of 'A' in 'ÇALIŞIR?'
+            glyphW = ext.width;
+            glyphH = ext.height;
             cx = ext.x + ext.width * 0.5;
-            cy = ext.y + ext.height * 0.66;
+            cy = ext.y + ext.height * 0.645;
           }
         }
       }
     } catch {
       // Fallback to estimated coordinates if SVG glyph box is unavailable
     }
+
+    const maxDx = Math.max(cx, window.innerWidth - cx);
+    const maxDy = Math.max(cy, window.innerHeight - cy);
+    const needX = maxDx / Math.max(1.5, glyphW * 0.13);
+    const needY = maxDy / Math.max(1.2, glyphH * 0.042);
+    portalMaxScale = Math.max(180, Math.ceil(Math.max(needX, needY) * 1.45));
 
     portalMaskGroupEl.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
     if (portalCopyEl) {
@@ -802,6 +813,7 @@ function init() {
   }
 
   let finaleOriginDirty = true;
+  let finaleMaxScale = 220;
 
   function syncFinaleZoomOrigin() {
     if (!finaleOriginDirty || !finalePortalEl || finalePortalEl.hidden || !finaleMaskGroupEl) return;
@@ -812,6 +824,8 @@ function init() {
 
     let cx = window.innerWidth * 0.535;
     let cy = window.innerHeight * 0.49;
+    let glyphW = 30;
+    let glyphH = 36;
     try {
       if (finaleBottomMeasureEl) {
         const txt = finaleBottomMeasureEl.textContent || '';
@@ -821,14 +835,22 @@ function init() {
           const ext = finaleBottomMeasureEl.getExtentOfChar(aIdx);
           if (ext && ext.width > 0 && ext.height > 0) {
             // Target the wide solid crossbar of 'A' in 'BÖYLE ÇALIŞIR.'
+            glyphW = ext.width;
+            glyphH = ext.height;
             cx = ext.x + ext.width * 0.5;
-            cy = ext.y + ext.height * 0.66;
+            cy = ext.y + ext.height * 0.645;
           }
         }
       }
     } catch {
       // Fallback to estimated coordinates if SVG glyph box is unavailable
     }
+
+    const maxDx = Math.max(cx, window.innerWidth - cx);
+    const maxDy = Math.max(cy, window.innerHeight - cy);
+    const needX = maxDx / Math.max(1.5, glyphW * 0.13);
+    const needY = maxDy / Math.max(1.2, glyphH * 0.042);
+    finaleMaxScale = Math.max(180, Math.ceil(Math.max(needX, needY) * 1.45));
 
     finaleMaskGroupEl.style.transformOrigin = `${cx.toFixed(1)}px ${cy.toFixed(1)}px`;
     if (finaleCopyEl) {
@@ -858,7 +880,7 @@ function init() {
         syncPortalZoomOrigin();
 
         const p = THREE.MathUtils.clamp(currentTourT / 0.022, 0, 1);
-        const scale = 1 + Math.pow(p, 2.0) * 160;
+        const scale = 1 + Math.pow(p, 2.0) * portalMaxScale;
         const copyAlpha = 1 - THREE.MathUtils.smoothstep(p, 0.04, 0.30);
 
         heroPortalEl.style.opacity = '1';
@@ -888,7 +910,7 @@ function init() {
 
         const q = THREE.MathUtils.clamp((currentTourT - 0.976) / (1 - 0.976), 0, 1);
         const inv = 1 - q;
-        const scale = 1 + Math.pow(inv, 2.0) * 160;
+        const scale = 1 + Math.pow(inv, 2.0) * finaleMaxScale;
         const copyAlpha = THREE.MathUtils.smoothstep(q, 0.66, 0.98);
 
         finalePortalEl.style.opacity = '1';
