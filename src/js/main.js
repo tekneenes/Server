@@ -135,7 +135,11 @@ function init() {
   scene.updateMatrixWorld(true);
   const dynamicExact = new Set([camera, scene, sunLight, hemiLight, fillLight]);
   const addDyn = (obj) => {
-    if (obj) dynamicExact.add(obj);
+    if (!obj) return;
+    obj.traverse?.((child) => {
+      dynamicExact.add(child);
+    });
+    dynamicExact.add(obj);
   };
   doors.forEach((d) => {
     addDyn(d.leafA);
@@ -144,9 +148,12 @@ function init() {
   });
   animatedGates.forEach((g) => {
     addDyn(g.target);
+    addDyn(g.leafA);
+    addDyn(g.leafB);
     addDyn(g.leafL);
     addDyn(g.leafR);
     addDyn(g.armPivot);
+    g.dynamicNodes?.forEach(addDyn);
   });
   animatedFans.forEach(addDyn);
 
