@@ -1219,8 +1219,8 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     cx: -6.35,
     cz: 9.1,
     rotY: 0,
-    gateTitle: 'Optik Hızlı Geçiş Turnikesi (2 Hat)',
-    specsText: 'RFID + QR + Biyometrik Entegrasyon · Mantrap Kapısı (Z: 9.10) ile Tam Hizalı · Antipanik Kanat',
+    gateTitle: 'Güvenlik Bölgesi Giriş Turnikesi',
+    specsText: 'Kart, QR ve biyometrik onayla çalışan hızlı geçiş turnikesi; acil durumda kanatlar otomatik olarak açılır.',
   });
 
   // 2) North Lobby -> Genel Kontrol Merkezi (NOC) Turnstiles (x = -12.50, z = 6.35, facing Lobby +Z)
@@ -1228,8 +1228,8 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     cx: -12.5,
     cz: 6.35,
     rotY: Math.PI / 2,
-    gateTitle: 'NOC Lobi Giriş Optik Turnikesi (2 Hat)',
-    specsText: 'Yetkili NOC Personel Kartı + Çift Yönlü Optik Sensör · NOC Cam Kapısı (X: -12.50) ile Tam Hizalı',
+    gateTitle: 'Kontrol Merkezi (NOC) Giriş Turnikesi',
+    specsText: 'Yalnızca yetkili kontrol merkezi operatörlerinin kartıyla açılan çift yönlü sensörlü geçiş turnikesidir.',
   });
 
   // 6. ROOM 2: Genel Kontrol Merkezi (NOC) (x: [-18..-7], z: [-5..+5])

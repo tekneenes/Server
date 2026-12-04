@@ -24,6 +24,7 @@ body {
   padding: 0;
   width: 100%;
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   background-color: #0e141d;
   color: var(--text-primary);
@@ -34,8 +35,9 @@ body {
 
 #viewport-root {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -1430,7 +1432,7 @@ body.dev-ui .floating-quick-bar {
   .story-overlay[data-pos='bottom-left'] {
     left: 10px;
     right: 10px;
-    bottom: 14px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   }
   .story-progress-track {
     width: min(160px, 48%);
@@ -1551,7 +1553,7 @@ body.dev-ui .floating-quick-bar {
   }
 
   .dock-wrapper {
-    bottom: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     width: calc(100vw - 16px);
     max-width: calc(100vw - 16px);
   }
@@ -1602,13 +1604,13 @@ body.dev-ui .floating-quick-bar {
   }
 
   body.dev-ui .inspector-bar {
-    bottom: 82px;
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px));
     max-width: calc(100vw - 24px);
     padding: 8px 10px;
   }
 
   body:not(.dev-ui) .inspector-bar {
-    top: 10px;
+    top: calc(10px + env(safe-area-inset-top, 0px));
     bottom: auto;
     max-width: calc(100vw - 20px);
     padding: 8px 10px;
