@@ -1,3 +1,19 @@
+/**
+ * Kamera, Gezinme, Çarpışma & 3D Nesne Etkileşim Denetleyicisi
+ * (Camera, Navigation, Collision & 3D Raycast Inspection Controller)
+ *
+ * - Üç gezinme modunu yönetir:
+ *   1. `tour` (Rehberli Tur): Fare tekerleği, dokunmatik kaydırma ve ok tuşlarıyla `CatmullRomCurve3` eğrisi boyunca ilerler.
+ *   2. `orbit` (Serbest Kamera): Three.js `OrbitControls` ile kampüs ve odalar arasında serbestçe döner/uçar.
+ *   3. `walk` (FPS Yürüyüş): `WASD` + fare bakışı ile bina içinde duvar çarpışmalı (`colliders`) yürüyüş sağlar.
+ * - Otomatik cam kapılar (`doors`) ve kampüs dış güvenlik kapılarını (`gates`) yaklaşım veya tıklamayla animasyonlu açar.
+ * - Tıklanan 3D nesneleri `THREE.Raycaster` ile yakalayıp teknik bilgi şeridini tetikler (`onInspect`).
+ * - Bağlantılı Dosyalar:
+ *   · `src/js/main.js` — `createNavigationController(...)` ile kurulur; her karede `nav.update(dt)` çağrılır.
+ *   · `src/js/blueprint.js` — 2D krokiye tıklanınca `nav.teleportToPoint(wx, wz)` tetiklenir.
+ *   · `src/js/building.js` & `src/js/exterior.js` — `colliders`, `doors`, `gates` ve `inspectables` dizilerini doldurur.
+ */
+
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
@@ -14,6 +30,7 @@ const _distantFinalePos = new THREE.Vector3(-36.0, 22.5, 39.0);
 const _distantFinaleLook = new THREE.Vector3(-4.0, 2.5, 0.0);
 
 // Tam 7 Bölümlü Tier-III Rehberli Tur Yolu (Seçenek A: NOC -> Lobi Ana Kapıdan Açık Havaya Çıkış)
+// `TOUR_STAGE_STOPS`: Alt tur kartındaki "Önceki / Sonraki Adım" butonlarının (`stepTour`) atladığı 11 sabit durak (0..1)
 const TOUR_STAGE_STOPS = [0.0, 0.0351, 0.1228, 0.2105, 0.3158, 0.4386, 0.5263, 0.5789, 0.7018, 0.9298, 1.0];
 
 const tourPosCurve = new THREE.CatmullRomCurve3(
@@ -156,7 +173,8 @@ const tourLookCurve = new THREE.CatmullRomCurve3(
   0.5
 );
 
-export const CAMERA_PRESETS = {
+// Her bölge preset'i için Orbit (pos/target) ve Walk FPS (walkPos/walkYaw) kamera konumları
+const CAMERA_PRESETS = {
   campus: {
     pos: new THREE.Vector3(-28, 20, 34),
     target: new THREE.Vector3(0, 1.5, 0),
@@ -219,6 +237,10 @@ export const CAMERA_PRESETS = {
   },
 };
 
+/**
+ * Navigasyon denetleyicisini başlatır (`src/js/main.js` tarafından tek kez çağrılır).
+ * @returns {{ getMode, setMode, flyToPreset, teleportToPoint, setTouchDirection, setTourProgress, getTourProgress, stepTour, nudgeTour, update, dispose }}
+ */
 export function createNavigationController({
   camera,
   domElement,
@@ -243,9 +265,11 @@ export function createNavigationController({
   let flight = null; // { pos: Vector3, target: Vector3 }
   let tourProgress = 0;
   let tourTarget = 0;
+  let lastAppliedTourT = -1;
+  let lastTourYaw = 0;
   let lastTouchY = null;
 
-  // Walk state
+  // Yürüyüş (FPS) modu durum değişkenleri (tuşlar, bakış açısı, dokunmatik yön)
   let yaw = 0; // 0 looks toward -Z
   let pitch = -0.04;
   const keys = Object.create(null);
@@ -260,6 +284,12 @@ export function createNavigationController({
     flight = null; // Cancel scripted flight immediately on user input
   });
 
+  /**
+   * Tur ilerlemesi `t` (`0..1`) değerine göre kamera konum ve bakış açısını günceller.
+   * - `0..0.022`: Açılış portalı boyunca uzak açıdan kampüs girişine süzülür.
+   * - `0.022..0.976`: 7 bölümlük bina içi `CatmullRomCurve3` rotasını takip eder.
+   * - `0.976..1.0`: Kapanış portalında geniş kampüs kuşbakışına geri çekilir.
+   */
   function applyTourPose(t) {
     if (t < 0.022) {
       const blend = THREE.MathUtils.smoothstep(t, 0, 0.022);
@@ -283,6 +313,10 @@ export function createNavigationController({
     onTourProgress?.(t);
   }
 
+  /**
+   * Gezinme modları (`tour`, `orbit`, `walk`) arasında geçiş yapar ve ilgili kontrolleri ayarlar.
+   * `src/js/main.js` içindeki mod butonları ve `T / C / F` klavye kısayolları tarafından çağrılır.
+   */
   function setMode(nextMode, { reset = false } = {}) {
     if (mode === nextMode && !reset) return;
     const prevMode = mode;
@@ -325,6 +359,7 @@ export function createNavigationController({
         tourProgress = 0;
         tourTarget = 0;
       }
+      lastAppliedTourT = -1;
       applyTourPose(tourProgress);
     } else {
       if (document.pointerLockElement === domElement) {
@@ -344,6 +379,10 @@ export function createNavigationController({
     onModeChange?.(mode);
   }
 
+  /**
+   * FPS yürüyüş modunda (`walk`) yatay (`yaw`) ve dikey (`pitch`) bakış açılarını
+   * YXZ Euler sırasıyla kameraya uygular (yalpalama / roll = 0 kalır).
+   */
   function applyWalkRotation() {
     camera.rotation.order = 'YXZ';
     camera.rotation.y = yaw;
@@ -351,6 +390,7 @@ export function createNavigationController({
     camera.rotation.z = 0;
   }
 
+  /** Orbit modunda seçilen odaya/alana (1-9 kısayolları veya dock butonları) yumuşak uçuş başlatır. */
   function flyToPreset(presetKey) {
     const preset = CAMERA_PRESETS[presetKey];
     if (!preset) return;
@@ -373,6 +413,9 @@ export function createNavigationController({
     };
   }
 
+  /**
+   * 2D Kat Krokisi (`src/js/blueprint.js`) üzerinden bir odaya tıklandığında kamerayı oraya ışınlar/uçurur.
+   */
   function teleportToPoint(x, z) {
     if (mode === 'tour') {
       setMode('orbit');
@@ -390,7 +433,11 @@ export function createNavigationController({
     }
   }
 
-  // Collision check for walk mode
+  // Yürüyüş modu için AABB duvar/ekipman çarpışma kontrolü
+  /**
+   * Yürüyüş (FPS) modunda AABB çarpışma kontrolü yapar (`colliders` listesi `building.js` & `exterior.js` kaynaklıdır).
+   * Açılmış güvenlik kapılarından (`openAmount >= 0.65`) geçişe izin verir.
+   */
   function collidesAt(nx, nz, radius = 0.36) {
     if (nx < -46 || nx > 48 || nz < -46 || nz > 46) return true;
     for (let i = 0; i < colliders.length; i++) {
@@ -408,6 +455,11 @@ export function createNavigationController({
     return false;
   }
 
+  /**
+   * Rehberli tur hedef ilerlemesini (`tourTarget`, 0..1) ayarlar.
+   * `immediate: true` verilirse yumuşak geçiş beklemeden kamerayı anında o noktaya koyar.
+   * Bağlantılı / Called by: `main.js` (slider sürükleme ve "Turu Başlat" / "Başa Sar").
+   */
   function setTourProgress(t, { immediate = false } = {}) {
     const clamped = THREE.MathUtils.clamp(t, 0, 1);
     tourTarget = clamped;
@@ -417,6 +469,10 @@ export function createNavigationController({
     }
   }
 
+  /**
+   * Turda bir sonraki (`dir > 0`) veya bir önceki (`dir < 0`) `TOUR_STAGE_STOPS`
+   * durağına atlar. Bağlantılı / Called by: `main.js` -> `btnTourPrev` / `btnTourNext`.
+   */
   function stepTour(dir) {
     const eps = 0.03;
     if (dir > 0) {
@@ -429,7 +485,17 @@ export function createNavigationController({
     }
   }
 
-  // Input listeners
+  /**
+   * ---------------------------------------------------------------------------
+   * GİRİŞ OLAY DİNLEYİCİLERİ (Keyboard, Wheel, Touch & Pointer Input Listeners)
+   * ---------------------------------------------------------------------------
+   * - `onKeyDown` / `onKeyUp`: WASD/Ok tuşlarını `keys` haritasında tutar; Tur modunda
+   *   sayfanın aşağı kaymasını engeller.
+   * - `onWheel`: Tur modunda fare tekerleğiyle tur ilerlemesini (`tourTarget`) yumuşakça kaydırır.
+   * - `onTouchStart` / `onTouchMove` / `onTouchEnd`: Mobilde parmak sürüklemeyle turu ilerletir.
+   * - `onPointerDown` / `onPointerMove`: Yürüyüş modunda fareyi sürükleyerek veya
+   *   Pointer Lock ile etrafa bakmayı sağlar.
+   */
   const onKeyDown = (e) => {
     keys[e.code] = true;
     if (
@@ -492,11 +558,16 @@ export function createNavigationController({
     }
   };
 
+  /**
+   * Tıklama bırakıldığında (`moved < 6px`) `THREE.Raycaster` ile 3D sahnede nesne seçimi yapar:
+   * - Kapı/bariyer (`gateToggle`) ise manuel aç/kapat durumunu değiştirir.
+   * - İncelenebilir ekipman (`inspect`) ise `src/js/main.js -> showInspector()`'ı çağırır.
+   */
   const onPointerUp = (e) => {
     isDraggingLook = false;
     const moved = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
     if (moved < 6 && e.button === 0) {
-      // Perform inspection raycast
+      // Tıklanan 3D ekipman/kapı için Raycast seçim kontrolü yap
       const rect = domElement.getBoundingClientRect();
       if (document.pointerLockElement === domElement) {
         _rayMouse.set(0, 0);
@@ -530,6 +601,7 @@ export function createNavigationController({
     }
   };
 
+  // Yürüyüş modunda sahneye çift tıklandığında fareyi kilitleyerek tam FPS bakışı açar
   const onDoubleClick = () => {
     if (mode === 'walk' && document.pointerLockElement !== domElement) {
       domElement.requestPointerLock?.();
@@ -547,14 +619,23 @@ export function createNavigationController({
   domElement.addEventListener('touchmove', onTouchMove, { passive: false });
   domElement.addEventListener('touchend', onTouchEnd, { passive: true });
 
+  /**
+   * Mobil dokunmatik D-Pad butonlarından gelen yön komutunu (`forward/back/left/right`)
+   * `touchMove` durumuna yazar. Bağlantılı / Called by: `main.js` (`touchDpadEl`).
+   */
   function setTouchDirection(dir, active) {
     touchMove[dir] = active;
   }
 
+  /**
+   * Her animasyon karesinde (`main.js -> tick()`) çalışır:
+   * 1) Yaklaşım sensörlü iç kapıları (`doors`) ve kampüs dış kapılarını (`gates`) günceller.
+   * 2) Aktif moda (`tour` / `orbit` / `walk`) göre kamerayı hareket ettirir ve `yaw` açısını döndürür.
+   */
   function update(dt) {
     const clampedDt = Math.min(dt, 0.05);
 
-    // 1. Update Automatic Sliding Doors based on camera proximity
+    // 1. Kamera yakınlığına göre otomatik kayar iç kapıları aç/kapat
     for (let i = 0; i < doors.length; i++) {
       const door = doors[i];
       const distSq =
@@ -576,7 +657,7 @@ export function createNavigationController({
       }
     }
 
-    // 1b. Update Animated Campus Gates & Boom Barrier (proximity or manual click)
+    // 1b. Kampüs dış kapılarını ve otopark bariyerini (yaklaşım veya manuel tık) güncelle
     for (let i = 0; i < gates.length; i++) {
       const gate = gates[i];
       const dx = camera.position.x - gate.x;
@@ -604,7 +685,7 @@ export function createNavigationController({
       }
     }
 
-    // 2. Camera movement
+    // 2. Aktif moda (tur / orbit / yürüyüş) göre kamera hareketini uygula
     if (mode === 'tour') {
       const keyStep =
         (keys.ArrowDown || keys.PageDown || keys.ArrowRight ? 1 : 0) -
@@ -612,10 +693,17 @@ export function createNavigationController({
       if (keyStep !== 0) {
         tourTarget = THREE.MathUtils.clamp(tourTarget + keyStep * clampedDt * 0.036, 0, 1);
       }
-      tourProgress = THREE.MathUtils.damp(tourProgress, tourTarget, isSoftwareGl ? 14 : 3.6, clampedDt);
-      applyTourPose(tourProgress);
-      camera.getWorldDirection(_lookDir);
-      return Math.atan2(-_lookDir.x, -_lookDir.z);
+      if (Math.abs(tourProgress - tourTarget) > 1e-6 || lastAppliedTourT !== tourProgress) {
+        tourProgress = THREE.MathUtils.damp(tourProgress, tourTarget, isSoftwareGl ? 14 : 3.6, clampedDt);
+        if (Math.abs(tourProgress - tourTarget) < 1e-6) {
+          tourProgress = tourTarget;
+        }
+        applyTourPose(tourProgress);
+        lastAppliedTourT = tourProgress;
+        camera.getWorldDirection(_lookDir);
+        lastTourYaw = Math.atan2(-_lookDir.x, -_lookDir.z);
+      }
+      return lastTourYaw;
     }
 
     if (mode === 'orbit') {
@@ -639,7 +727,7 @@ export function createNavigationController({
       return Math.atan2(-_lookDir.x, -_lookDir.z);
     }
 
-    // Walk mode movement
+    // Yürüyüş (Walk) modu WASD / ok tuşları hareketi
     const forwardInput =
       (keys.KeyW || keys.ArrowUp || touchMove.forward ? 1 : 0) -
       (keys.KeyS || keys.ArrowDown || touchMove.back ? 1 : 0);
@@ -660,7 +748,7 @@ export function createNavigationController({
       const stepX = _move.x * speed * clampedDt;
       const stepZ = _move.z * speed * clampedDt;
 
-      // Axis-separated collision sliding
+      // Eksenlere ayrılmış (X ve Z ayrı) duvar kayma çarpışma çözümü
       if (!collidesAt(camera.position.x + stepX, camera.position.z)) {
         camera.position.x += stepX;
       }
@@ -669,7 +757,7 @@ export function createNavigationController({
       }
     }
 
-    // Smooth plinth eye height transition between outside and inside
+    // Bina dışı (y=0) ve bina içi kaide (y=0.18) arasında yumuşak göz yüksekliği geçişi
     const insideBuilding =
       camera.position.x >= -18.2 &&
       camera.position.x <= 18.2 &&
@@ -681,6 +769,10 @@ export function createNavigationController({
     return yaw;
   }
 
+  /**
+   * Tüm klavye, fare, dokunmatik olay dinleyicilerini ve `OrbitControls`
+   * nesnesini bellek sızıntısı olmaması için temizler.
+   */
   function dispose() {
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);

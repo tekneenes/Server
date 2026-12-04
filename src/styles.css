@@ -613,99 +613,6 @@ body:not(.dev-ui) .inspector-bar {
   color: #ffffff;
 }
 
-/* Bölüm Bazlı Aydınlatma Popover */
-.lights-popover {
-  position: absolute;
-  bottom: 92px;
-  right: 20px;
-  z-index: 16;
-  width: min(330px, 92vw);
-  background: var(--bg-surface-elevated);
-  border: 1px solid rgba(56, 189, 248, 0.32);
-  border-radius: 12px;
-  padding: 12px;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
-}
-
-.lights-popover[hidden] {
-  display: none;
-}
-
-.lights-popover-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.lights-all-btn {
-  appearance: none;
-  background: rgba(56, 189, 248, 0.14);
-  border: 1px solid rgba(56, 189, 248, 0.35);
-  color: var(--accent-strong);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 8px;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.lights-all-btn:hover {
-  background: rgba(56, 189, 248, 0.24);
-}
-
-.lights-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.light-zone-btn {
-  appearance: none;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 600;
-  padding: 7px 9px;
-  border-radius: 8px;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
-}
-
-.light-zone-btn .light-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #475569;
-  flex-shrink: 0;
-}
-
-.light-zone-btn.on {
-  color: var(--text-primary);
-  background: rgba(34, 43, 58, 0.92);
-  border-color: rgba(250, 204, 21, 0.4);
-}
-
-.light-zone-btn.on .light-dot {
-  background: #facc15;
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.8);
-}
-
-.light-zone-btn:hover {
-  background: var(--bg-btn-hover);
-}
-
 /* WebGL Fallback */
 .webgl-fallback {
   position: absolute;
@@ -884,26 +791,6 @@ body.dev-ui .hero-portal {
   animation: heroReveal 760ms cubic-bezier(0.16, 1, 0.3, 1) 240ms forwards;
 }
 
-.portal-pills {
-  margin-top: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  opacity: 0;
-  animation: heroReveal 760ms cubic-bezier(0.16, 1, 0.3, 1) 360ms forwards;
-}
-
-.portal-pills span {
-  padding: 5px 12px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #94a3b8;
-}
-
 .portal-quick-actions {
   margin-top: 16px;
   display: flex;
@@ -938,13 +825,6 @@ body.dev-ui .hero-portal {
   .portal-copy {
     top: 56vh;
     transform-origin: 50% -14vh;
-  }
-  .portal-pills {
-    gap: 6px;
-  }
-  .portal-pills span {
-    font-size: 10.5px;
-    padding: 4px 10px;
   }
 }
 
@@ -1013,9 +893,9 @@ body.dev-ui .hero-portal {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-eyebrow,
-  .hero-title,
-  .hero-sub,
+  .portal-eyebrow,
+  .portal-sub,
+  .portal-quick-actions,
   .hero-scroll-cue {
     opacity: 1;
     animation: none;

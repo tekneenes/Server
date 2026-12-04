@@ -1,12 +1,34 @@
+/**
+ * @module textures
+ * @description
+ * Prosedürel Doku Üreticisi (Procedural 2D Canvas Texture Generator)
+ * -----------------------------------------------------------------------------
+ * Harici PNG/JPG doku dosyaları indirmek yerine, tüm zemin, duvar, asfalt, çim,
+ * tabela, UPS/CRAC/Switchgear ekranı, yangın tüpü etiketi ve canlı NOC Video Wall
+ * dokularını HTML5 2D Canvas üzerinde matematiksel olarak üretir (`THREE.CanvasTexture`).
+ *
+ * Bağlantılı Dosyalar / Related Modules:
+ *  - `main.js` (`setMaxAnisotropy`, `clearTextureCache`, `createNocWallScreenManager`)
+ *  - `materials.js` (Zemin, cephe, asfalt, çim ve tehlike şeridi dokularını tüketir)
+ *  - `building.js` & `exterior.js` (Oda tabelaları, SCADA/HMI ekranları, etiketler)
+ */
 import * as THREE from 'three';
 
 let maxAnisotropy = 4;
 const textureCache = new Map();
 
+/**
+ * GPU'nun desteklediği anizotropik filtreleme (anisotropic filtering) üst sınırını ayarlar.
+ * Eğik açılardan bakıldığında zemin ve asfalt dokularının bulanıklaşmasını önler (1–4 arası).
+ */
 export function setMaxAnisotropy(value) {
   maxAnisotropy = Math.min(4, Math.max(1, value || 1));
 }
 
+/**
+ * Tekrarlanan doku üretimlerini bellekte önbelleğe alır (Texture Cache).
+ * Aynı anahtarla (`key`) istenen dokuyu yeniden çizmek yerine mevcut CanvasTexture'ı döner.
+ */
 function getCachedTexture(key, builder) {
   const cached = textureCache.get(key);
   if (cached) return cached;
@@ -15,11 +37,19 @@ function getCachedTexture(key, builder) {
   return tex;
 }
 
+/**
+ * Önbellekteki tüm prosedürel dokuları GPU belleğinden siler (Dispose).
+ * Bağlantılı / Called by: `main.js` -> `disposeSceneResources()`.
+ */
 export function clearTextureCache() {
   textureCache.forEach((tex) => tex.dispose());
   textureCache.clear();
 }
 
+/**
+ * Çizimi biten 2D Canvas'ı Three.js `CanvasTexture` nesnesine dönüştürür;
+ * RepeatWrapping (döşeme tekrarı), sRGB renk uzayı ve anizotropi ayarlarını uygular.
+ */
 function finalizeTexture(canvas, { srgb = true, repeatX = 1, repeatY = 1 } = {}) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
@@ -33,6 +63,10 @@ function finalizeTexture(canvas, { srgb = true, repeatX = 1, repeatY = 1 } = {})
   return tex;
 }
 
+/**
+ * Beyaz Alan yükseltilmiş döşeme (Raised Floor, 60x60cm anti-statik karo) dokusu üretir.
+ * Bağlantılı / Used in: `materials.js` (`raisedFloor`).
+ */
 export function createRaisedFloorTexture() {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -89,6 +123,7 @@ export function createRaisedFloorTexture() {
   return finalizeTexture(canvas, { srgb: true, repeatX: 7, repeatY: 8 });
 }
 
+/** Soğuk koridor zemini için delikli (perforated) hava akış karosu dokusu üretir (`materials.js`). */
 export function createPerforatedTileTexture() {
   const size = 256;
   const canvas = document.createElement('canvas');
@@ -132,6 +167,7 @@ export function createPerforatedTileTexture() {
   return finalizeTexture(canvas, { srgb: true, repeatX: 7, repeatY: 2 });
 }
 
+/** Ana bina dış cephe prekast beton panel dokusunu üretir (`materials.js`). */
 export function createConcreteFacadeTexture() {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -170,6 +206,7 @@ export function createConcreteFacadeTexture() {
   return finalizeTexture(canvas, { srgb: true, repeatX: 4, repeatY: 2 });
 }
 
+/** Kampüs içi yollar ve otopark için asfalt zemin dokusu üretir (`materials.js`). */
 export function createAsphaltTexture() {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -191,6 +228,7 @@ export function createAsphaltTexture() {
   return finalizeTexture(canvas, { srgb: true, repeatX: 12, repeatY: 12 });
 }
 
+/** Dış kampüs peyzaj alanı için çim/yeşil alan dokusu üretir (`materials.js`). */
 export function createGrassTexture() {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -212,74 +250,7 @@ export function createGrassTexture() {
   return finalizeTexture(canvas, { srgb: true, repeatX: 28, repeatY: 28 });
 }
 
-export function createServerRackFrontTexture(rackNumber = 1, variant = 0) {
-  const w = 256;
-  const h = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-
-  // Dark anodized cabinet frame
-  ctx.fillStyle = '#11161d';
-  ctx.fillRect(0, 0, w, h);
-
-  // Outer frame bezel
-  ctx.strokeStyle = '#334155';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(4, 4, w - 8, h - 8);
-
-  // Top rack ID header plate
-  ctx.fillStyle = '#1e293b';
-  ctx.fillRect(14, 14, w - 28, 28);
-  ctx.fillStyle = '#e2e8f0';
-  ctx.font = 'bold 14px monospace';
-  ctx.fillText(`RACK-${String(rackNumber).padStart(2, '0')} · 42U`, 22, 33);
-
-  // Server blade bays (1U / 2U / switch units)
-  let y = 52;
-  let slot = 0;
-  while (y < h - 22) {
-    const isSwitch = slot === 1 || slot === 14;
-    const unitH = isSwitch ? 18 : slot % 4 === 0 ? 28 : 20;
-    if (y + unitH > h - 14) break;
-
-    // Server chassis body
-    ctx.fillStyle = isSwitch ? '#1e293b' : '#18202c';
-    ctx.fillRect(16, y, w - 32, unitH - 3);
-    ctx.strokeStyle = '#293548';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(16, y, w - 32, unitH - 3);
-
-    // Perforated drive bays / cooling grill
-    ctx.fillStyle = '#0c1118';
-    for (let bx = 22; bx < w - 74; bx += 14) {
-      ctx.fillRect(bx, y + 4, 10, unitH - 11);
-    }
-
-    // Status LEDs (cool cyan/green + occasional amber activity)
-    const seed = (rackNumber * 13 + slot * 7 + variant * 5) % 11;
-    ctx.fillStyle = isSwitch ? '#38bdf8' : '#22c55e';
-    ctx.fillRect(w - 58, y + 6, 6, 4);
-
-    ctx.fillStyle = seed === 0 ? '#f59e0b' : '#38bdf8';
-    ctx.fillRect(w - 46, y + 6, 12, 4);
-
-    if (isSwitch) {
-      // Patch port row
-      ctx.fillStyle = '#eab308';
-      for (let px = 24; px < w - 70; px += 8) {
-        ctx.fillRect(px, y + 5, 4, 6);
-      }
-    }
-
-    y += unitH;
-    slot++;
-  }
-
-  return finalizeTexture(canvas, { srgb: true });
-}
-
+/** Arka plan şehir binaları için pencereli cephe dokusu üretir (`exterior.js`). */
 export function createCityFacadeTexture(tintHex = '#64748b', windowGlow = '#93c5fd') {
   return getCachedTexture(`city:${tintHex}:${windowGlow}`, () => {
     const w = 256;
@@ -317,6 +288,7 @@ export function createCityFacadeTexture(tintHex = '#64748b', windowGlow = '#93c5
   });
 }
 
+/** Oda kapıları ve dış ekipmanlar için başlık/alt-başlıklı yönlendirme tabelası üretir (`building.js`, `exterior.js`). */
 export function createSignTexture(title, subtitle, accentColor = '#38bdf8') {
   return getCachedTexture(`sign:${title}|${subtitle}|${accentColor}`, () => {
     const canvas = document.createElement('canvas');
@@ -346,6 +318,7 @@ export function createSignTexture(title, subtitle, accentColor = '#38bdf8') {
   });
 }
 
+/** Güç odasındaki N+1 UPS kabinleri için ön dijital gösterge/uyarı paneli dokusu üretir (`building.js`). */
 export function createUpsPanelTexture(label = 'UPS-01 · 500 kVA') {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -426,6 +399,17 @@ export function createUpsPanelTexture(label = 'UPS-01 · 500 kVA') {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/**
+ * ---------------------------------------------------------------------------
+ * CANLI NOC DUVAR EKRANI YÖNETİCİSİ (Live NOC Video Wall Manager)
+ * ---------------------------------------------------------------------------
+ * NOC odasındaki dev izleme ekranı için dinamik bir `CanvasTexture` yönetir.
+ * Performans için statik çerçeve/etiket katmanını bir kez `staticCanvas` üzerine çizer;
+ * `update(elapsed)` çağrıldığında yalnızca PUE, IT Yükü, sıcaklık ve CCTV saat/grafik
+ * alanlarını günceller (`tex.needsUpdate = true`).
+ *
+ * Bağlantılı / Connected to: `building.js` (ekran mesh'i), `main.js` (`tick` içinde 1.2s aralıkla çağrılır).
+ */
 export function createNocWallScreenManager() {
   const canvas = document.createElement('canvas');
   canvas.width = 1536;
@@ -598,6 +582,7 @@ export function createNocWallScreenManager() {
   return { texture, update: draw };
 }
 
+/** Sunucu salonu CRAC/CRAH iklimlendirme üniteleri için ön kontrol ve hava menfezi dokusu üretir (`building.js`). */
 export function createCracPanelTexture(index = 1) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -670,6 +655,7 @@ export function createCracPanelTexture(index = 1) {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Novec 1230 gazlı yangın söndürme tüpleri için basınç/etiket dokusu üretir (`building.js`). */
 export function createFireCylinderLabelTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -699,6 +685,7 @@ export function createFireCylinderLabelTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Yangın algılama ve otomatik söndürme ana kontrol paneli dokusu üretir (`building.js`). */
 export function createFireControlPanelTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -734,6 +721,7 @@ export function createFireControlPanelTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Yükleme alanı, güvenlik eşiği ve teknik zonlar için sarı-siyah tehlike şeridi dokusu üretir (`materials.js`, `building.js`). */
 export function createHazardStripeTexture() {
   return getCachedTexture('hazardStripe', () => {
     const canvas = document.createElement('canvas');
@@ -760,6 +748,7 @@ export function createHazardStripeTexture() {
   });
 }
 
+/** NOC (Kontrol Merkezi) odası için koyu tonlu anti-statik karo zemin dokusu üretir (`building.js`). */
 export function createNocFloorTexture() {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -804,6 +793,7 @@ export function createNocFloorTexture() {
   return finalizeTexture(canvas, { srgb: true, repeatX: 5, repeatY: 5 });
 }
 
+/** NOC operatör masalarındaki 3 farklı izleme monitörü ekran dokusunu üretir (`building.js`). */
 export function createOperatorMonitorTexture(variant = 0) {
   const canvas = document.createElement('canvas');
   canvas.width = 320;
@@ -900,6 +890,7 @@ export function createOperatorMonitorTexture(variant = 0) {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** NOC ve resepsiyon masalarındaki klavye tuş takımı dokusunu üretir (`building.js`). */
 export function createKeyboardTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -933,6 +924,7 @@ export function createKeyboardTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** NOC/ofis evrak ve arşiv dolapları için çekmece/etiket dokusu üretir (`building.js`). */
 export function createFileCabinetTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -977,6 +969,7 @@ export function createFileCabinetTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** İş güvenliği (İSG) ve kişisel koruyucu donanım dolabı ön yüz dokusunu üretir (`building.js`). */
 export function createSafetyLockerTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -1019,6 +1012,7 @@ export function createSafetyLockerTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** NOC odasındaki çok fonksiyonlu ağ yazıcısı dokunmatik panel dokusunu üretir (`building.js`). */
 export function createPrinterPanelTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -1054,6 +1048,7 @@ export function createPrinterPanelTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** NOC konsol altı dolap (credenza) kapakları için dokuyu üretir (`building.js`). */
 export function createCredenzaDoorsTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1081,6 +1076,7 @@ export function createCredenzaDoorsTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Güç odası AG/OG ana dağıtım ve şalt panoları için ön şema/uyarı dokusu üretir (`building.js`). */
 export function createSwitchgearPanelTexture(code = 'AG-PANO', role = 'ANA DAĞITIM') {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -1143,6 +1139,7 @@ export function createSwitchgearPanelTexture(code = 'AG-PANO', role = 'ANA DAĞI
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Lityum-İyon akü (BAT-A/B) raflarındaki hücre ve BMS durum LED dokusunu üretir (`building.js`). */
 export function createBatteryModuleTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -1187,6 +1184,7 @@ export function createBatteryModuleTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Güç odası duvarındaki elektriksel tek-hat SCADA izleme ekranı dokusunu üretir (`building.js`). */
 export function createPowerScadaTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1256,6 +1254,7 @@ export function createPowerScadaTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Donanım Hazırlık (Staging) odası test/burn-in monitör ekranı dokusunu üretir (`building.js`). */
 export function createStagingScreenTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1302,6 +1301,7 @@ export function createStagingScreenTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Güvenlik koridorundaki X-Ray / Mantrap operatör kontrol ekranı dokusunu üretir (`building.js`). */
 export function createSecurityControlTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1365,6 +1365,7 @@ export function createSecurityControlTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Güvenlik X-Ray bagaj/koli tarama cihazı monitöründe renkli X-ışını görüntüsü dokusu üretir (`building.js`). */
 export function createXrayScanTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1473,6 +1474,7 @@ export function createXrayScanTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Staging ve yükleme alanındaki sunucu/donanım kargo kolileri için etiket dokusu üretir (`building.js`). */
 export function createLogisticsBoxTexture(title = 'SUNUCU DONANIM', code = '2U CHASSIS') {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -1510,6 +1512,7 @@ export function createLogisticsBoxTexture(title = 'SUNUCU DONANIM', code = '2U C
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Duvar tipi yangın söndürme tüpü üstü fotolümen yönlendirme levhası dokusu üretir (`building.js`). */
 export function createExtinguisherSignTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -1547,6 +1550,7 @@ export function createExtinguisherSignTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Taşınabilir yangın tüpü gövdesi için kullanım talimatı ve sınıf etiketi dokusu üretir (`building.js`). */
 export function createExtinguisherBodyTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -1578,6 +1582,7 @@ export function createExtinguisherBodyTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Temiz gazlı (Novec 1230 / FM-200) söndürme silindir deposu bilgilendirme panosu dokusu üretir (`building.js`). */
 export function createCleanAgentDepotTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1636,6 +1641,7 @@ export function createCleanAgentDepotTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Soğutma odasındaki VFD (frekans invertörlü) pompa kontrol panosu dokusunu üretir (`building.js`). */
 export function createVfdPanelTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1695,6 +1701,7 @@ export function createVfdPanelTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Soğutma odası duvarındaki Chiller / PHE / Pompa akış SCADA ekranı dokusunu üretir (`building.js`). */
 export function createCoolingScadaTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1761,6 +1768,7 @@ export function createCoolingScadaTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Soğutma odası tampon su tankı (Buffer Tank) teknik etiket dokusunu üretir (`building.js`). */
 export function createBufferTankLabelTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -1788,6 +1796,7 @@ export function createBufferTankLabelTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Giriş lobisi ana karşılama duvarı için ışıklı Tier-III marka tabelası dokusunu üretir (`building.js`). */
 export function createLobbyBrandSignTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 768;
@@ -1845,6 +1854,7 @@ export function createLobbyBrandSignTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Lobi dijital kat/bölge rehber panosu (Directory) dokusunu üretir (`building.js`). */
 export function createLobbyDirectoryTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1892,6 +1902,7 @@ export function createLobbyDirectoryTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Ana bina cam giriş kapısı önü logolu karşılama paspası dokusunu üretir (`building.js`). */
 export function createEntranceMatTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -1932,6 +1943,7 @@ export function createEntranceMatTexture() {
   return finalizeTexture(canvas, { srgb: true });
 }
 
+/** Lobi resepsiyon bankosundaki ziyaretçi kayıt ve kart yetkilendirme ekranı dokusunu üretir (`building.js`). */
 export function createReceptionMonitorTexture(variant = 0) {
   const canvas = document.createElement('canvas');
   canvas.width = 320;
@@ -1995,6 +2007,7 @@ export function createReceptionMonitorTexture(variant = 0) {
 }
 
 
+/** Meet-Me Room (MMR-ODF-01) fiber optik sonlandırma kasetleri ön panel dokusunu üretir (`building.js`). */
 export function createOdfPanelTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -2097,6 +2110,7 @@ export function createOdfPanelTexture() {
 }
 
 
+/** Kapı üstleri için yeşil ışıklı Acil Çıkış (EXIT) yönlendirme tabelası dokusunu üretir (`building.js`). */
 export function createExitSignTexture(arrow = 'none') {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
@@ -2145,6 +2159,7 @@ export function createExitSignTexture(arrow = 'none') {
 }
 
 
+/** CRAC ünitelerinin ön dokunmatik HMI ekranı için karanlıkta parlayan emissive doku üretir (`building.js`). */
 export function createCracHmiEmissiveTexture() {
   return getCachedTexture('cracHmiEmissive', () => {
     const canvas = document.createElement('canvas');

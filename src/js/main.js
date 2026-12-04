@@ -1,3 +1,15 @@
+/**
+ * Ana Uygulama Orkestratörü & Sahne Döngüsü (Main Application Orchestrator & Render Loop)
+ *
+ * - Tüm 3D dünyayı (`exterior.js`, `building.js`, `cabinets.js`), materyalleri (`materials.js`),
+ *   ses motorunu (`audio.js`), 2D kat krokisini (`blueprint.js`) ve kamera/navigasyonu (`controls.js`)
+ *   bir araya getirip `index.html` arayüzüyle (`styles.css`) bağlar.
+ * - Performans için statik mesh matrislerini dondurur, dokuları GPU'ya ön-yükler ve görünmeyen
+ *   odaları gizler (`updateVisibilityCulling`).
+ * - Giriş (`#hero-portal`) ve kapanış (`#finale-portal`) SVG maske portalları ile 24 adımlı
+ *   kaydırmalı anlatım akışını (`STORY_BEATS`) yönetir.
+ */
+
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { setMaxAnisotropy, clearTextureCache } from './textures.js';
@@ -8,6 +20,10 @@ import { createNavigationController } from './controls.js';
 import { createBlueprintController, getZoneKeyAt, getZoneNameAt } from './blueprint.js';
 import { createDataCenterAudio } from './audio.js';
 
+/**
+ * Tarayıcının donanım GPU yerine yazılım WebGL (`SwiftShader`/`llvmpipe`) kullanıp kullanmadığını
+ * kontrol eder; yazılım render'da gölge ve piksel oranını düşürerek donmayı önler.
+ */
 function detectSoftwareWebGL() {
   try {
     const probeCanvas = document.createElement('canvas');
@@ -23,6 +39,10 @@ function detectSoftwareWebGL() {
   }
 }
 
+/**
+ * Uygulamayı başlatır: WebGLRenderer, ışıklar, 3D kampüs/bina, statik matris optimizasyonu,
+ * HUD olay dinleyicileri ve ana animasyon döngüsünü (`tick`) kurar.
+ */
 function init() {
   const mount = document.getElementById('webgl-mount');
   const fallbackEl = document.getElementById('webgl-fallback');
@@ -61,23 +81,23 @@ function init() {
     fallbackEl.hidden = true;
   });
 
-  // Scene & Atmospheric Horizon
+  // 3D Sahne ve atmosferik ufuk sisi (Fog) ayarları
   const scene = new THREE.Scene();
   const skyColor = new THREE.Color(0x9bb0c4);
   scene.background = skyColor;
   scene.fog = new THREE.FogExp2(0x9bb0c4, 0.0068);
 
-  // Studio / Outdoor Environment Reflections
+  // Stüdyo / Dış Ortam yansıma haritası (PMREM Environment Map)
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
   pmremGenerator.dispose();
 
-  // Camera
+  // Ana Perspektif Kamera kurulumu
   const aspect = (mount.clientWidth || window.innerWidth) / (mount.clientHeight || window.innerHeight);
   const camera = new THREE.PerspectiveCamera(58, aspect, 0.15, 280);
   camera.position.set(-28, 20, 34);
 
-  // Warm / Cool Lighting Rig
+  // Sıcak güneş ve soğuk gökyüzü ana aydınlatma düzeneği (Lighting Rig)
   const hemiLight = new THREE.HemisphereLight(0xcbe4ff, 0x3b444f, 0.72);
   hemiLight.position.set(0, 50, 0);
   scene.add(hemiLight);
@@ -98,12 +118,12 @@ function init() {
   sunLight.shadow.normalBias = 0.02;
   scene.add(sunLight);
 
-  // Cool rim / back fill light
+  // Arka/yan hatları belirginleştiren soğuk dolgu ışığı (Rim Light)
   const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.55);
   fillLight.position.set(-34, 24, -28);
   scene.add(fillLight);
 
-  // Build World & Data Center (zone-controlled lighting lives inside buildDataCenter)
+  // Dış Kampüs ve Veri Merkezi Binasını kur (oda bazlı ışıklar `buildDataCenter` içinde)
   const materials = createMaterials(isSoftwareGl);
   const colliders = [];
   const inspectables = [];
@@ -131,7 +151,7 @@ function init() {
     updateLeds,
   } = buildDataCenter(scene, materials, colliders, inspectables, doors);
 
-  // Freeze transform matrices on static world meshes while keeping doors, gates, fans & ancestors dynamic
+  // Statik dünya mesh'lerinin dönüşüm matrislerini dondur; kapılar, bariyerler ve fanlar dinamik kalsın
   scene.updateMatrixWorld(true);
   const dynamicExact = new Set([camera, scene, sunLight, hemiLight, fillLight]);
   const addDyn = (obj) => {
@@ -197,7 +217,7 @@ function init() {
     });
   }
 
-  // DOM HUD References
+  // HTML DOM HUD Arayüz Referansları (`index.html` öğeleri)
   const heroPortalEl = document.getElementById('hero-portal');
   const portalMaskGroupEl = document.getElementById('portal-mask-group');
   const portalBottomMeasureEl = document.getElementById('portal-bottom-measure');
@@ -254,6 +274,20 @@ function init() {
 
   const audio = createDataCenterAudio();
 
+  /**
+   * ---------------------------------------------------------------------------
+   * SES AÇ/KAPA BUTONLARI SENKRONİZASYONU (Audio Toggle Buttons Sync)
+   * ---------------------------------------------------------------------------
+   * Sayfada birden fazla ses butonu vardır (`index.html` içinde `[data-audio-toggle]`
+   * niteliğine sahip hem hikâye/hero barındaki hızlı buton hem de alt kontrol
+   * dock'undaki buton). Bu fonksiyon, `audio.js`'deki gerçek `isMuted()` durumunu
+   * okuyarak TÜM bu butonların görünümünü ve metnini aynı anda eşitler:
+   *  - `.muted` CSS sınıfını ekler/kaldırır (ikon rengi/stili için — `styles.css`)
+   *  - `aria-pressed` erişilebilirlik niteliğini (`"true"` / `"false"`) günceller
+   *  - `.quick-btn-label` içindeki yazıyı `"Ses Açık"` / `"Ses Kapalı"` yapar.
+   *
+   * Bağlantılı Dosyalar / Related: `audio.js` (`isMuted`, `unlock`, `setMuted`), `index.html` (`[data-audio-toggle]`)
+   */
   function syncAudioToggleBtns() {
     const isMuted = audio.isMuted();
     const label = isMuted ? 'Ses Kapalı' : 'Ses Açık';
@@ -266,6 +300,9 @@ function init() {
     });
   }
 
+  // Sayfa açılışında tüm ses butonlarını başlangıç durumuna eşitle,
+  // herhangi birine tıklandığında tarayıcı ses kilidini aç (`unlock`),
+  // sesi tersine çevir (`!isMuted`) ve tüm butonları tekrar senkronize et.
   syncAudioToggleBtns();
   audioToggleBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -283,6 +320,10 @@ function init() {
   let currentTourT = 0;
   const EXTERIOR_PRESETS = new Set(['campus', 'chiller', 'generator']);
 
+  /**
+   * 23 sahne durağının (`01..23`) tur ilerleme aralıklarını (`min..max`) ve Türkçe açıklamalarını tutar.
+   * 24. adım olan kapanış portalı (`#finale-portal`) `t > 0.976` aralığında devreye girer.
+   */
   const STORY_BEATS = [
     {
       id: 'campus-tier3',
@@ -704,6 +745,10 @@ function init() {
   let pendingStory = null;
   let storyExitTimer = null;
 
+  /**
+   * Seçilen anlatım adımını (`STORY_BEATS[beatIdx]`) sağ alt alana yazar, ilerleme çubuğunu
+   * günceller ve `.story-visible` ile sıralı giriş animasyonunu tetikler (`main.js` + `styles.css`).
+   */
   function renderStoryBeat(beat, beatIdx) {
     shownStoryId = beat.id;
     storyOverlayEl.classList.remove('story-visible', 'story-leaving');
@@ -751,17 +796,22 @@ function init() {
     }
 
     storyOverlayEl.hidden = false;
-    void storyOverlayEl.offsetWidth;
     requestAnimationFrame(() => {
-      if (shownStoryId === beat.id && !storyOverlayEl.classList.contains('story-leaving')) {
-        storyOverlayEl.classList.add('story-visible');
-      }
+      requestAnimationFrame(() => {
+        if (shownStoryId === beat.id && !storyOverlayEl.classList.contains('story-leaving')) {
+          storyOverlayEl.classList.add('story-visible');
+        }
+      });
     });
   }
 
   let portalOriginDirty = true;
   let portalMaxScale = 220;
 
+  /**
+   * Açılış SVG maskesi içindeki `NASIL ÇALIŞIR?` satırında `A` harfinin tam piksel merkezini
+   * (`getExtentOfChar`) ölçer ve ekran boyutuna göre gereken maksimum zoom katsayısını hesaplar.
+   */
   function syncPortalZoomOrigin() {
     if (!portalOriginDirty || !heroPortalEl || heroPortalEl.hidden || !portalMaskGroupEl) return;
     const prevMaskTf = portalMaskGroupEl.style.transform;
@@ -790,7 +840,7 @@ function init() {
         }
       }
     } catch {
-      // Fallback to estimated coordinates if SVG glyph box is unavailable
+      // SVG harf kutusu ölçülemezse tahmini merkez koordinatlara geri dön (fallback)
     }
 
     const maxDx = Math.max(cx, window.innerWidth - cx);
@@ -815,6 +865,10 @@ function init() {
   let finaleOriginDirty = true;
   let finaleMaxScale = 220;
 
+  /**
+   * Kapanış SVG maskesi içindeki `BÖYLE ÇALIŞIR.` satırında `A` harfinin tam piksel merkezini
+   * ölçerek final geri-çıkış animasyonunun her ekranda taşmasız kapanmasını sağlar.
+   */
   function syncFinaleZoomOrigin() {
     if (!finaleOriginDirty || !finalePortalEl || finalePortalEl.hidden || !finaleMaskGroupEl) return;
     const prevMaskTf = finaleMaskGroupEl.style.transform;
@@ -843,7 +897,7 @@ function init() {
         }
       }
     } catch {
-      // Fallback to estimated coordinates if SVG glyph box is unavailable
+      // SVG harf kutusu ölçülemezse tahmini merkez koordinatlara geri dön (fallback)
     }
 
     const maxDx = Math.max(cx, window.innerWidth - cx);
@@ -872,6 +926,12 @@ function init() {
     syncFinaleZoomOrigin();
   });
 
+  /**
+   * Tur ilerlemesine (`currentTourT`) göre:
+   * 1) Açılış (`#hero-portal`) ve kapanış (`#finale-portal`) harf-içi zoom portallarını günceller.
+   * 2) Adımlar arasında eski metnin aşağı kayarak çıkmasını (`.story-leaving`) ve yenisinin
+   *    üstten inmesini (`.story-visible`) koordine eder.
+   */
   function updateHeroIntroState() {
     if (heroPortalEl) {
       const showPortal = !devUiEnabled && currentMode === 'tour' && currentTourT < 0.022;
@@ -937,7 +997,7 @@ function init() {
     const beat = beatIdx >= 0 ? STORY_BEATS[beatIdx] : null;
     const desiredId = beat ? beat.id : '';
 
-    // Immediate hide when switching to Developer/Explore UI or leaving Tour mode
+    // Serbest Keşif HUD'una geçerken veya Tur modundan çıkarken hikâye kartını hemen gizle
     if (!showStory) {
       if (storyExitTimer) {
         clearTimeout(storyExitTimer);
@@ -961,7 +1021,7 @@ function init() {
       return;
     }
 
-    // Nothing currently visible -> enter immediately with staggered reveal
+    // Ekranda görünür kart yoksa sıradaki hikâye adımını kademeli animasyonla hemen aç
     if (storyOverlayEl.hidden || shownStoryId === '') {
       if (storyExitTimer) {
         clearTimeout(storyExitTimer);
@@ -974,7 +1034,7 @@ function init() {
       return;
     }
 
-    // Current beat is visible -> animate out smoothly first, then reveal next beat (or hide)
+    // Mevcut kart görünürse önce yumuşakça çıkış animasyonunu oynat, ardından yenisini aç (veya gizle)
     pendingStory = beat ? { beat, beatIdx } : null;
     if (!storyExitTimer) {
       storyOverlayEl.classList.remove('story-visible', 'has-actions');
@@ -994,6 +1054,7 @@ function init() {
     }
   }
 
+  /** Çatı Kesiti (`R` tuşu veya dock butonu) görünümünü açıp kapatır (`roofGroup.visible`). */
   function setRoofRemoved(removed) {
     if (roofRemoved === removed) return;
     roofRemoved = removed;
@@ -1002,6 +1063,10 @@ function init() {
     renderer.shadowMap.needsUpdate = true;
   }
 
+  /**
+   * `controls.js` raycaster'ı 3D sahnede bir ekipman/kabin yakaladığında teknik bilgi şeridini
+   * (`#inspector-bar`) doldurup gösterir ve `audio.playInspectCue()` ile onay sesi çalar.
+   */
   function showInspector(info) {
     inspectorCatEl.textContent = info.category;
     inspectorNameEl.textContent = info.name;
@@ -1014,6 +1079,18 @@ function init() {
     inspectorBarEl.hidden = true;
   });
 
+  /**
+   * ---------------------------------------------------------------------------
+   * REHBERLİ TUR BÖLÜM HARİTASI VE HUD GÜNCELLEYİCİSİ (`TOUR_CHAPTERS` & `updateTourHud`)
+   * ---------------------------------------------------------------------------
+   * `controls.js` içindeki tur ilerlemesi (`t` = 0.0..1.0) değiştikçe:
+   *  - Alt tur çubuğundaki slider konumunu (`tourRangeEl`) ve İleri/Geri butonlarını günceller.
+   *  - `t` hangi `[min, max)` aralığındaysa ilgili bölümün başlık, adım (`1 / 11`) ve
+   *    açıklamasını alt HUD kartına (`#tour-card`) yazar (gereksiz DOM yazımını önlemek
+   *    için yalnızca bölüm değiştiğinde `lastTourStep` kontrolü ile günceller).
+   *  - Ayrıca `updateHeroIntroState()` çağrısıyla hikâye kartları ve açılış/final
+   *    ekranlarının görünürlüğünü senkronize tutar.
+   */
   const TOUR_CHAPTERS = [
     {
       min: 0.0,
@@ -1107,6 +1184,10 @@ function init() {
   let lastTourStep = '';
   let isScrubbingTour = false;
 
+  /**
+   * Tur ilerleme değeri `t` (0..1) her değiştiğinde `controls.js` tarafından
+   * `onTourProgress` geri çağrısıyla tetiklenir; slider, butonlar ve bölüm kartını günceller.
+   */
   function updateTourHud(t) {
     currentTourT = t;
     updateHeroIntroState();
@@ -1126,7 +1207,16 @@ function init() {
     }
   }
 
-  // Navigation Controller
+  /**
+   * ---------------------------------------------------------------------------
+   * NAVİGASYON KONTROLCÜSÜ (Navigation Controller Integration)
+   * ---------------------------------------------------------------------------
+   * Kamera modlarını (tour/orbit/walk), çarpışma (collision), kapı/bariyer geçişlerini
+   * ve 3D nesne tıklama (raycast) olaylarını bağlar.
+   *
+   * Bağlantılı Dosya / Related:
+   *  - `controls.js` (`createNavigationController`)
+   */
   const nav = createNavigationController({
     camera,
     domElement: renderer.domElement,
@@ -1165,7 +1255,16 @@ function init() {
     },
   });
 
-  // Interactive 2D Kroki Controller
+  /**
+   * ---------------------------------------------------------------------------
+   * 2D İNTERAKTİF KROKİ KONTROLCÜSÜ (2D Blueprint Minimap Integration)
+   * ---------------------------------------------------------------------------
+   * Sağ/sol HUD kroki tuvaline tıklandığında kamerayı ilgili dünya koordinatına
+   * ışınlar (`teleportToPoint`) ve Orbit modundaysa iç mekanlarda çatıyı otomatik açar.
+   *
+   * Bağlantılı Dosya / Related:
+   *  - `blueprint.js` (`createBlueprintController`)
+   */
   const blueprint = createBlueprintController(krokiCanvas, (wx, wz, roomId) => {
     nav.teleportToPoint(wx, wz);
     if (nav.getMode() === 'orbit') {
@@ -1174,7 +1273,14 @@ function init() {
     presetBtns.forEach((b) => b.classList.toggle('active', b.dataset.preset === roomId));
   });
 
-  // UI Event Handlers
+  /**
+   * ---------------------------------------------------------------------------
+   * ARAYÜZ OLAY DİNLEYİCİLERİ (UI Event Handlers — Mod, Tur ve Hızlı Oda Geçişi)
+   * ---------------------------------------------------------------------------
+   * Alt kontrol dock'undaki mod düğmelerini (`tour` / `orbit` / `walk`),
+   * tur ileri-geri/slider sürükleme (`isScrubbingTour`) ve kart üzeri tekerlek
+   * (`wheel -> nav.nudgeTour`) etkileşimlerini `controls.js` (`nav`) API'sine bağlar.
+   */
   btnModeTour.addEventListener('click', () => nav.setMode('tour'));
   btnModeOrbit.addEventListener('click', () => nav.setMode('orbit'));
   btnModeWalk.addEventListener('click', () => nav.setMode('walk'));
@@ -1201,9 +1307,14 @@ function init() {
     { passive: false }
   );
 
-  // Start in Stage 1 Guided Tour from the Campus exterior opening angle
+  // Başlangıçta Stage 1 Rehberli Tur modunda ve Kampüs dış açısında başla
   nav.setMode('tour', { reset: true });
 
+  /**
+   * Hızlı Oda / Bölge Butonları (`.preset-btn` — Kampüs, Lobi, NOC, White Space vb.)
+   * Tıklandığında `controls.js` üzerinden kamerayı ilgili ön-tanımlı konuma uçurur
+   * (`flyToPreset`); Orbit modundayken iç mekan seçildiyse çatıyı otomatik açar.
+   */
   presetBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.preset;
@@ -1211,7 +1322,7 @@ function init() {
       blueprintViewActive = false;
       btnToggleBlueprint.setAttribute('aria-pressed', 'false');
 
-      // When inspecting interior rooms in Orbit mode, auto-lift roof for clear cutaway view
+      // Orbit modunda iç oda incelenirken çatıyı otomatik kaldır (kesit görünümü)
       nav.flyToPreset(key);
       if (nav.getMode() === 'orbit') {
         setRoofRemoved(!EXTERIOR_PRESETS.has(key));
@@ -1219,10 +1330,12 @@ function init() {
     });
   });
 
+  // Çatıyı manuel aç/kapat düğmesi (`setRoofRemoved`)
   btnToggleRoof.addEventListener('click', () => {
     setRoofRemoved(!roofRemoved);
   });
 
+  // 3D Üstten Plan / Kuşbakışı Kroki görünümü (`blueprint` kamera ön-ayarı + çatı açık)
   btnToggleBlueprint.addEventListener('click', () => {
     blueprintViewActive = !blueprintViewActive;
     btnToggleBlueprint.setAttribute('aria-pressed', String(blueprintViewActive));
@@ -1241,6 +1354,7 @@ function init() {
   const btnCollapseLabel = btnCollapseDock?.querySelector('.dock-collapse-label');
   const btnToggleKrokiLabel = btnToggleKroki?.querySelector('.kroki-toggle-label');
 
+  // Alt kontrol çubuğunu (dock) daralt/genişlet ve etiket/aria-expanded durumunu güncelle
   btnCollapseDock.addEventListener('click', () => {
     const collapsed = dockWrapper.classList.toggle('dock-collapsed');
     btnCollapseDock.setAttribute('aria-expanded', String(!collapsed));
@@ -1249,6 +1363,7 @@ function init() {
     else btnCollapseDock.textContent = labelText;
   });
 
+  // 2D Kroki mini harita gövdesini aç/kapat (`collapsed` sınıfı & `aria-expanded`)
   btnToggleKroki.addEventListener('click', () => {
     const collapsed = krokiBody.classList.toggle('collapsed');
     btnToggleKroki.setAttribute('aria-expanded', String(!collapsed));
@@ -1257,7 +1372,11 @@ function init() {
     else btnToggleKroki.textContent = labelText;
   });
 
-  // Touch D-Pad wiring
+  /**
+   * Mobil / Dokunmatik Yön Tuşları (Touch D-Pad — Walk / FPS Modu)
+   * Basılı tutulduğu sürece `controls.js` içindeki `setTouchDirection(dir, true)`
+   * ile yürüyüş hareketini sürdürür; parmak çekildiğinde (`pointerup/leave/cancel`) durdurur.
+   */
   touchDpadEl.querySelectorAll('button[data-move]').forEach((btn) => {
     const dir = btn.dataset.move;
     btn.addEventListener('pointerdown', (e) => {
@@ -1270,7 +1389,11 @@ function init() {
     btn.addEventListener('pointercancel', stop);
   });
 
-  // Developer UI Toggle (hidden by default; type `dev` or `dev()` in browser DevTools Console to show/hide controls)
+  /**
+   * "Serbest Keşif / Tura Dön" butonlarının (`[data-explore-toggle]`) metnini,
+   * `title` ipucunu ve `aria-pressed` durumunu `devUiEnabled` değişkeniyle senkronize eder.
+   * Konsoldan `dev` / `dev()` yazılarak da aynı geliştirici HUD durumu tetiklenebilir.
+   */
   function syncExploreToggleBtn() {
     const label = devUiEnabled ? 'Tura Dön' : 'Serbest Keşif';
     const title = devUiEnabled
@@ -1285,6 +1408,13 @@ function init() {
     });
   }
 
+  /**
+   * Geliştirici / Serbest İnceleme HUD arayüzünü (üst bar, kroki, hızlı oda
+   * butonları, çatı/ses düğmeleri) açar veya hikâye modunda gizler.
+   * Toggles the developer / free-inspection HUD controls vs. story-only mode.
+   *
+   * Bağlantılı / Related: `index.html` (#devHudToggle, #krokiPanel), `styles.css`
+   */
   function setDevUi(enabled) {
     devUiEnabled = Boolean(enabled);
     document.body.classList.toggle('dev-ui', devUiEnabled);
@@ -1308,6 +1438,7 @@ function init() {
     return devUiEnabled;
   }
 
+  // Hero giriş ("Turu Başlat") ve Final ekranı ("Orbit", "Yürüyüş", "Başa Sar") butonları
   if (btnHeroStart) {
     btnHeroStart.addEventListener('click', () => {
       if (nav.getMode() !== 'tour') nav.setMode('tour');
@@ -1334,6 +1465,7 @@ function init() {
     });
   }
 
+  // "Serbest Keşif / Tura Dön" hızlı geçiş butonlarını başlat ve tıklama olaylarını bağla
   syncExploreToggleBtn();
   exploreToggleBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -1349,6 +1481,7 @@ function init() {
     });
   });
 
+  // Tarayıcı DevTools Konsolu üzerinden `dev` veya `dev(true/false)` ile HUD açma API'si
   const devApi = (force) => {
     const now = performance.now();
     if (typeof force === 'boolean') {
@@ -1375,7 +1508,10 @@ function init() {
     },
   });
 
-  // Keyboard shortcuts (T/C/F: Modes, 1..9: Zones, R: Roof, K: Top-down Kroki, H: Hide Dock, M: Minimap)
+  /**
+   * Klavye Kısayolları (Yalnızca Serbest Keşif / `devUiEnabled` açıkken çalışır)
+   * T: Tur, C: Orbit, F: Yürüyüş, R: Çatı, K: Kuşbakışı Kroki, H: Dock Gizle, M: Mini Harita, 1–9: Oda Ön-ayarları
+   */
   window.addEventListener('keydown', (e) => {
     if (!devUiEnabled) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1396,7 +1532,10 @@ function init() {
     }
   });
 
-  // Resize handler
+  /**
+   * Pencere yeniden boyutlandığında (`resize`) kamera en-boy oranını, WebGL
+   * renderer boyutunu ve portal/final CSS zoom odak koordinatlarını günceller.
+   */
   const onResize = () => {
     const w = mount.clientWidth || window.innerWidth;
     const h = mount.clientHeight || window.innerHeight;
@@ -1411,7 +1550,7 @@ function init() {
   };
   window.addEventListener('resize', onResize);
 
-  // Frame Loop with Software-WebGL afterDraw Pacing
+  // Kare Döngüsü Değişkenleri ve Yazılımsal WebGL (`afterDraw`) Zamanlaması
   const clock = new THREE.Clock();
   let frameId = 0;
   let nocRedrawAccum = 0;
@@ -1421,6 +1560,11 @@ function init() {
   let lastBpYaw = NaN;
   let lastGateSum = -1;
 
+  /**
+   * Verilen dünya koordinatı `(dx, dz)` yakınındaki otomatik kayar kapının
+   * (`doors`) açık olup olmadığını kontrol eder (görünürlük kırpmada komşu
+   * odanın kapı açıkken görünmesini sağlamak için kullanılır).
+   */
   function isDoorOpenNear(dx, dz) {
     for (let i = 0; i < doors.length; i++) {
       const d = doors[i];
@@ -1431,6 +1575,15 @@ function init() {
     return false;
   }
 
+  /**
+   * Bölge Bazlı Görünürlük Kırpma (Zone-Based Visibility Culling)
+   * Kamera kapalı bina içindeyken dış şehir/peyzaj grubunu ve uzak odaların
+   * ağır mesh/ışıklarını gizleyerek GPU yükünü azaltır. Geçiş takılmasını
+   * önlemek için komşu odalar (adjacent rooms) önceden sıcak tutulur (pre-warm).
+   *
+   * Bağlantılı Dosyalar / Related:
+   *  - `building.js` (`building.rooms`), `exterior.js` (`exterior.exteriorGroup`)
+   */
   function updateVisibilityCulling(zoneKey, isInsideClosedBuilding) {
     const extGrp = exterior.exteriorGroup;
     if (roofRemoved) {
@@ -1458,22 +1611,25 @@ function init() {
         zoneKey === 'staging' ||
         zoneKey === 'lobby' ||
         zoneKey === 'server' ||
-        (zoneKey === 'power' && isDoorOpenNear(9.0, 9.1));
+        zoneKey === 'power';
       zoneGroups.server.visible =
         zoneKey === 'server' ||
         zoneKey === 'noc' ||
         zoneKey === 'staging' ||
-        (zoneKey === 'power' && isDoorOpenNear(9.0, -3.9)) ||
-        (zoneKey === 'mech' && isDoorOpenNear(-7.0, -9.0));
+        zoneKey === 'power' ||
+        zoneKey === 'mech';
       zoneGroups.power.visible =
         zoneKey === 'power' ||
-        (zoneKey === 'staging' && isDoorOpenNear(9.0, 9.1)) ||
+        zoneKey === 'staging' ||
         (zoneKey === 'server' && isDoorOpenNear(9.0, -3.9));
-      zoneGroups.mech.visible = zoneKey === 'mech' || (zoneKey === 'server' && isDoorOpenNear(-7.0, -9.0));
+      zoneGroups.mech.visible =
+        zoneKey === 'mech' ||
+        zoneKey === 'noc' ||
+        (zoneKey === 'server' && isDoorOpenNear(-7.0, -9.0));
       return;
     }
 
-    // Outside with closed roof: hide solid interior rooms, keep lobby/noc if visible from front/west exterior
+    // Çatı kapalıyken dışarıdaysa kapalı iç odaları gizle; ön/batı dışarıdan görünen Lobi/NOC'u açık tut
     extGrp.visible = true;
     roofTopProps.visible = true;
     const frontExterior = camera.position.z > -4 || camera.position.x < -8;
@@ -1485,6 +1641,11 @@ function init() {
     zoneGroups.mech.visible = false;
   }
 
+  /**
+   * Yazılımsal WebGL (Software GL / SwiftShader vb.) kullanılan zayıf ortamlarda
+   * GPU çizim komutlarının bitmesini `gl.fenceSync` ile bekleyip kare hızını
+   * dengeleyen yardımcı zamanlayıcı (donanım GPU'da doğrudan `requestAnimationFrame` kullanılır).
+   */
   function afterDraw(cb) {
     const gl = renderer.getContext();
     const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -1501,13 +1662,23 @@ function init() {
     frameId = window.setTimeout(poll, 5);
   }
 
+  /**
+   * ---------------------------------------------------------------------------
+   * ANA RENDER DÖNGÜSÜ (Main Animation & Frame Loop - `requestAnimationFrame`)
+   * ---------------------------------------------------------------------------
+   * Her karede sırayla:
+   *  1. Delta zamanı (`dt <= 0.05s`) hesaplar ve kamera/navigasyonu (`nav.update`) günceller.
+   *  2. Aktif bölgeyi tespit edip görünürlük kırpmayı (`updateVisibilityCulling`) uygular.
+   *  3. Ortam sesini (`audio.update`), otomatik açılan bariyerleri ve NOC duvarını günceller.
+   *  4. 2D krokiyi (`blueprint.render`) ve Three.js sahnesini (`renderer.render`) çizer.
+   */
   function tick() {
-    const dt = clock.getDelta();
+    const dt = Math.min(clock.getDelta(), 0.05);
     const elapsed = clock.elapsedTime;
 
     const yawRad = nav.update(dt);
 
-    // Adjust visibility culling for closed rooms / exterior before rendering
+    // Render öncesi kapalı oda ve dış mekan görünürlük kırpmasını (culling) uygula
     const zoneKey = getZoneKeyAt(camera.position.x, camera.position.z);
     const isInsideClosedBuilding = !roofRemoved && zoneKey !== null && camera.position.y < 5.35;
     updateVisibilityCulling(zoneKey, isInsideClosedBuilding);
@@ -1519,19 +1690,19 @@ function init() {
       doors,
     });
 
-    // Update cached shadow map only when exterior gates are actively moving
+    // Dış kapılar/bariyerler hareket halindeyken gölge haritasını kademeli güncelle
     if (sunLight.castShadow && exterior.exteriorGroup.visible) {
       let gateSum = 0;
       for (let i = 0; i < animatedGates.length; i++) {
         gateSum += animatedGates[i].openAmount;
       }
-      if (Math.abs(gateSum - lastGateSum) > 0.002) {
+      if (Math.abs(gateSum - lastGateSum) > 0.06 || (gateSum === 0 && lastGateSum > 0)) {
         lastGateSum = gateSum;
         renderer.shadowMap.needsUpdate = true;
       }
     }
 
-    // Spin exterior chiller condenser fans only when exterior is visible
+    // Dış mekan görünürken Chiller kondenser fanlarını döndür
     if (exterior.exteriorGroup.visible) {
       const fanSpin = dt * 6.5;
       for (let i = 0; i < animatedFans.length; i++) {
@@ -1539,7 +1710,7 @@ function init() {
       }
     }
 
-    // Only update & draw cabinet LEDs when Server Hall, NOC, or Roof Cutaway is active
+    // Kabinet LED'lerini yalnızca Sunucu Salonu, NOC veya Çatı Kesiti açıkken güncelle ve çiz
     const wantLeds =
       roofRemoved || zoneGroups.server.visible || zoneKey === 'noc';
     updateLeds.setActive(wantLeds);
@@ -1565,11 +1736,11 @@ function init() {
     fillLight.intensity += (fillTarget - fillLight.intensity) * blend;
     sunLight.intensity += (sunTarget - sunLight.intensity) * blend;
 
-    // Refresh NOC video wall telemetry twice per second only when NOC zone group is visible
+    // NOC odası görünürken ve giriş portalı kapalıyken NOC duvar telemetrisini ~1.2 sn'de bir yenile
     nocRedrawAccum += dt;
-    if (nocRedrawAccum >= 0.5) {
+    if (nocRedrawAccum >= 1.2) {
       nocRedrawAccum = 0;
-      if (zoneGroups.noc.visible) {
+      if (zoneGroups.noc.visible && (!heroPortalEl || heroPortalEl.hidden)) {
         nocWallManager.update(elapsed);
       }
     }
@@ -1607,6 +1778,13 @@ function init() {
 
   tick();
 
+  /**
+   * Sayfa kapanırken veya yeniden başlatılırken tüm Three.js Geometri, Materyal,
+   * Doku (Texture) ve Web Audio kaynaklarını belleği sızdırmadan serbest bırakır.
+   * Releases all GPU geometries/materials/textures and audio nodes on teardown.
+   *
+   * Bağlantılı Dosyalar / Related: `textures.js` (`clearTextureCache`), `audio.js` (`audio.dispose`)
+   */
   function disposeSceneResources() {
     const disposedGeos = new Set();
     const disposedMats = new Set();

@@ -1,13 +1,37 @@
+/**
+ * @module exterior
+ * @description
+ * Dış Kampüs, Şehir Çevresi & Enerji/Soğutma Bahçesi (Exterior Campus & Yard Builder)
+ * -----------------------------------------------------------------------------
+ * Veri merkezi binasının dışındaki tüm altyapıyı ve şehir ortamını kurar:
+ *  - Dizel Jeneratörler (N+1 yedekli yakıt tanklı jeneratör avlusu)
+ *  - Soğutma Grupları (Air-cooled Chiller üniteleri & dönen fanlar)
+ *  - Yüksek Gerilim Trafoları (Transformers) ve enerji nakil pilonları/hatları
+ *  - Güvenlik çiti, otomatik yaya/araç bariyerleri ve otopark araçları (`carsPack.js`)
+ *  - Çevre şehir blokları, yollar, kaldırımlar ve ağaçlar
+ *
+ * Bağlantılı Dosyalar / Related Modules:
+ *  - `main.js` (`buildExteriorCity()` çağrısı, görünürlük kırpma & fan/bariyer animasyonu)
+ *  - `carsPack.js` (`createCarsPack` ile otoparktaki 3D araçları üretir)
+ *  - `textures.js` & `materials.js` (`sharedGeoPool`, şehir cephesi & tabela dokuları)
+ */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createCityFacadeTexture, createSignTexture } from './textures.js';
 import { createCarsPack, PAINT_PRESETS } from '../three/carsPack.js';
 import { sharedGeoPool } from './materials.js';
 
+/**
+ * Dış alan engelleri ve otomatik açılan kapılar için AABB çarpışma kutusu ekler.
+ */
 function addBoxCollider(colliders, minX, maxX, minZ, maxZ, gateRef = null) {
   colliders.push({ minX, maxX, minZ, maxZ, gateRef });
 }
 
+/**
+ * Otoparktaki bir araca görünmez tıklama (hit-proxy) kutusu ekler ve
+ * tıklandığında Inspector'da araç teknik özelliklerini (`carsPack.js`) gösterir.
+ */
 function attachCarInspectable(carRig, paintId, inspectables, materials) {
   const spec = carRig.spec;
   const effectivePaintId = paintId ?? spec.defaultPaintId;
@@ -28,6 +52,9 @@ function attachCarInspectable(carRig, paintId, inspectables, materials) {
   inspectables.push(carHitProxy);
 }
 
+/**
+ * Arka plan şehir silüetini oluşturan çok katlı pencereli bina + çatı anteni üretir.
+ */
 function createCityBuilding({ w, h, d, facadeColor, windowColor, trimMat }) {
   const group = new THREE.Group();
   const facadeTex = createCityFacadeTexture(facadeColor, windowColor);
@@ -67,10 +94,14 @@ function createCityBuilding({ w, h, d, facadeColor, windowColor, trimMat }) {
   return group;
 }
 
+/**
+ * Tier-III yedekli dizel jeneratör ünitesi, egzoz bacası ve tıklanabilir bilgi
+ * kartı (`inspectables`) oluşturur.
+ */
 function createDieselGenerator(index, materials, inspectables) {
   const group = new THREE.Group();
 
-  // 1. Concrete Spill-Containment Plinth + 4 Safety Corner Bollards
+  // 1. Beton sızıntı önleme kaidesi + 4 adet köşe güvenlik babası (Bollard)
   const pad = new THREE.Mesh(sharedGeoPool.box(3.4, 0.24, 7.0), materials.sidewalk);
   pad.position.y = 0.12;
   pad.receiveShadow = true;
@@ -90,7 +121,7 @@ function createDieselGenerator(index, materials, inspectables) {
     group.add(bollard, cap);
   }
 
-  // 2. Heavy Double-Wall Belly Fuel Tank + Fuel Fill Port & Copper Earth Strap
+  // 2. Çift cidarlı alt yakıt tankı + yakıt dolum ağzı ve bakır topraklama şeridi
   const tank = new THREE.Mesh(sharedGeoPool.box(2.48, 0.56, 5.96), materials.darkSteelTrim);
   tank.position.y = 0.52;
   tank.castShadow = true;
@@ -111,7 +142,7 @@ function createDieselGenerator(index, materials, inspectables) {
   earthStrap.position.set(-1.32, 0.34, -2.55);
   group.add(fuelNeck, sightGauge, earthStrap);
 
-  // 3. Containerized Acoustic Enclosure Canopy + Dark Steel Corner Structural Frame
+  // 3. Ses yalıtımlı konteyner kabin + koyu çelik köşe taşıyıcı çerçeve
   const enclosure = new THREE.Mesh(sharedGeoPool.box(2.34, 2.12, 5.72), materials.generatorYellow);
   enclosure.position.y = 1.86;
   enclosure.castShadow = true;
@@ -155,7 +186,7 @@ function createDieselGenerator(index, materials, inspectables) {
     }
   }
 
-  // 4. Front Motorized Radiator Discharge Grille (South z = +2.88) & Rear Air-Intake Attenuator (North z = -2.88)
+  // 4. Ön motorlu radyatör egzos panjuru (Güney) ve arka hava emiş susturucusu (Kuzey)
   const radPlenum = new THREE.Mesh(sharedGeoPool.box(1.88, 1.54, 0.12), materials.darkSteelTrim);
   radPlenum.position.set(0, 1.86, 2.86);
   group.add(radPlenum);
@@ -174,7 +205,7 @@ function createDieselGenerator(index, materials, inspectables) {
     group.add(baf);
   }
 
-  // 5. West-Side Control/Sync HMI Cabinet & Generator Output Circuit Breaker (GCB) Box
+  // 5. Batı yan yüzde kontrol/senkronizasyon HMI panosu ve jeneratör çıkış kesici kutusu (GCB)
   const ctrlCab = new THREE.Mesh(sharedGeoPool.box(0.24, 0.96, 0.72), materials.darkSteelTrim);
   ctrlCab.position.set(-1.24, 1.76, 1.56);
   const ctrlScreen = new THREE.Mesh(sharedGeoPool.box(0.03, 0.28, 0.36), materials.coldStrip);
@@ -200,7 +231,7 @@ function createDieselGenerator(index, materials, inspectables) {
   gcbSign.position.set(-1.21, 2.66, 0);
   group.add(gcbBox, gcbDoor, gcbSign);
 
-  // 6. Roof Acoustic Silencer, Heat-Shield Bands, Vertical Exhaust Stack & Rain-Cap + Lifting Lugs
+  // 6. Çatı akustik susturucusu, ısı kalkanı, dikey egzoz bacası ve yağmur kapağı
   for (const lz of [-0.1, -1.1]) {
     const cradle = new THREE.Mesh(sharedGeoPool.box(0.82, 0.24, 0.12), materials.darkSteelTrim);
     cradle.position.set(0, 3.02, lz);
@@ -252,10 +283,13 @@ function createDieselGenerator(index, materials, inspectables) {
   return group;
 }
 
+/**
+ * Çatı/bahçe tipi hava soğutmalı Chiller ünitesi ve dönen fan kanatlarını (`animatedFans`) üretir.
+ */
 function createChillerUnit(index, materials, inspectables, animatedFans) {
   const group = new THREE.Group();
 
-  // 1. Concrete plinth + 4 spring vibration isolators
+  // 1. Beton kaide + 4 adet yaylı titreşim izolatörü
   const plinth = new THREE.Mesh(sharedGeoPool.box(2.9, 0.2, 4.9), materials.sidewalk);
   plinth.position.y = 0.1;
   plinth.receiveShadow = true;
@@ -272,7 +306,7 @@ function createChillerUnit(index, materials, inspectables, animatedFans) {
     group.add(iso);
   }
 
-  // 2. Heavy Structural Steel Skid & Perimeter Portal Frame
+  // 2. Ağır çelik şasi kızağı ve çevre portal çerçevesi
   for (const sx of [-1.08, 1.08]) {
     const rail = new THREE.Mesh(sharedGeoPool.box(0.12, 0.14, 4.46), materials.darkSteelTrim);
     rail.position.set(sx, 0.39, 0);
@@ -307,7 +341,7 @@ function createChillerUnit(index, materials, inspectables, animatedFans) {
     group.add(topEnd);
   }
 
-  // 3. Lower Mechanical Bay: Insulated Evaporator Drum + Twin Screw Compressors
+  // 3. Alt mekanik bölme: Yalıtımlı evaporatör tamburu + çift vidalı kompresör grubu
   const evapShell = new THREE.Mesh(sharedGeoPool.cyl(0.28, 0.28, 2.8, 18), materials.darkSteelTrim);
   evapShell.rotation.x = Math.PI / 2;
   evapShell.position.set(0, 0.72, 0.25);
@@ -365,7 +399,7 @@ function createChillerUnit(index, materials, inspectables, animatedFans) {
   chSign.rotation.y = Math.PI;
   group.add(vfdCab, vfdHmi, vfdLed, vfdEstop, chSign);
 
-  // 4. Angled V-Bank Microchannel Condenser Coils + Side Louver Protection Bars
+  // 4. V-tipi açılı mikrokanallı kondenser serpantinleri ve yan koruma panjurları
   for (const sx of [-1, 1]) {
     const coilBank = new THREE.Mesh(sharedGeoPool.box(0.11, 0.98, 4.08), materials.aluCladding);
     coilBank.position.set(sx * 0.84, 1.52, 0);
@@ -387,7 +421,7 @@ function createChillerUnit(index, materials, inspectables, animatedFans) {
     }
   }
 
-  // 5. Recessed Top Fan Plenum + 3 Open-Well EC Axial Fans with Visible Pitch Blades & Guards
+  // 5. Üst fan yuvası + 3 adet açık kanatlı EC aksiyal fan ve tel koruma kafesi
   const fanDeck = new THREE.Mesh(sharedGeoPool.box(2.04, 0.06, 4.18), materials.darkSteelTrim);
   fanDeck.position.set(0, 1.96, 0);
   group.add(fanDeck);
@@ -462,6 +496,10 @@ function createChillerUnit(index, materials, inspectables, animatedFans) {
   return group;
 }
 
+/**
+ * İki pilon/izolatör noktası (`p1`, `p2`) arasına yerçekimi sarkmalı (`sag`)
+ * 34.5 kV yüksek gerilim enerji kablosu (`TubeGeometry`) çizer.
+ */
 function createCatenaryWire(p1, p2, sag, radius, mat, segments = 14) {
   const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
   mid.y -= sag;
@@ -476,6 +514,9 @@ const _pylonPos = new THREE.Vector3();
 const _pylonQuat = new THREE.Quaternion();
 const _pylonScale = new THREE.Vector3();
 
+/**
+ * Kafes kirişli 34.5 kV yüksek gerilim elektrik nakil direği (Pylon) ve ikaz lambası üretir.
+ */
 function createTransmissionPylon({
   height = 15.8,
   baseHalf = 1.45,
@@ -640,10 +681,14 @@ function createTransmissionPylon({
   return group;
 }
 
+/**
+ * 34.5 kV / 400V Yağlı Güç Trafosu (TR-01 / TR-02), soğutma petekleri,
+ * yağ genleşme tankı, porselen izolatörler ve parafudrları üretir.
+ */
 function createTransformerUnit(index, materials, inspectables) {
   const group = new THREE.Group();
 
-  // 1. Concrete Oil-Containment Bund Plinth + Sump Grating + 4 Safety Corner Bollards
+  // 1. Beton yağ toplama havuzu kaidesi + ızgara + 4 köşe güvenlik babası
   const pad = new THREE.Mesh(sharedGeoPool.box(3.3, 0.26, 3.35), materials.sidewalk);
   pad.position.y = 0.13;
   pad.receiveShadow = true;
@@ -667,7 +712,7 @@ function createTransformerUnit(index, materials, inspectables) {
     group.add(bollard, cap);
   }
 
-  // 2. Main Welded Steel Transformer Tank + Top Cover Lid + Lifting Lugs
+  // 2. Ana kaynaklı çelik trafo kazanı + üst kapak ve kaldırma mapaları
   const tank = new THREE.Mesh(sharedGeoPool.box(1.66, 1.82, 1.88), materials.aluCladding);
   tank.position.y = 1.22;
   tank.castShadow = true;
@@ -699,7 +744,7 @@ function createTransformerUnit(index, materials, inspectables) {
     group.add(fanRing);
   }
 
-  // 3. Cylindrical Oil Conservator Expansion Tank + Buchholz Relay & Breather Pipe (South-Top)
+  // 3. Silindirik yağ genleşme tankı (Conservator) + Buchholz rölesi ve nefeslik borusu
   for (const bx of [-0.42, 0.42]) {
     const bracket = new THREE.Mesh(sharedGeoPool.box(0.06, 0.42, 0.06), materials.darkSteelTrim);
     bracket.position.set(bx, 2.38, 0.56);
@@ -715,7 +760,7 @@ function createTransformerUnit(index, materials, inspectables) {
   breather.position.set(-0.68, 2.35, 0.56);
   group.add(conservator, buchholz, breather);
 
-  // 4. 3x Ribbed 34.5 kV Porcelain HV Bushings + Surge Arresters (Parafudr) on North Top
+  // 4. Kuzey üstte 3 adet 34.5 kV porselen YG izolatörü ve parafudr grubu
   const bushMat = materials.hvCeramic;
   for (let b = -1; b <= 1; b++) {
     const bx = b * 0.48;
@@ -743,7 +788,7 @@ function createTransformerUnit(index, materials, inspectables) {
     group.add(arrStem, arrTop, arrJump);
   }
 
-  // 5. South 400V LV Enclosed Bus-Duct Throat + Relay Marshalling Box + Nameplate Sign
+  // 5. Güney 400V AG kapalı busbar boğazı + röle bağlantı kutusu ve etiket plakası
   const lvThroat = new THREE.Mesh(sharedGeoPool.box(0.76, 0.58, 0.34), materials.darkSteelTrim);
   lvThroat.position.set(0, 1.56, 1.06);
   lvThroat.castShadow = true;
@@ -772,6 +817,11 @@ function createTransformerUnit(index, materials, inspectables) {
   return group;
 }
 
+/**
+ * Güney yaya girişindeki RFID kartlı ve yaklaşım sensörlü çift kanatlı
+ * cam protokol kapısını (`animatedGates`) ve çarpışma kutularını kurar.
+ * Bağlantılı / Animated by: `controls.js` (`gates` döngüsü).
+ */
 function buildPedestrianCampusGate(materials, colliders, inspectables, animatedGates) {
   const gateGroup = new THREE.Group();
   const centerX = -10.5;
@@ -902,12 +952,16 @@ function buildPedestrianCampusGate(materials, colliders, inspectables, animatedG
   return gateGroup;
 }
 
+/**
+ * Doğu otopark girişindeki motorlu kayar araç kapısı, HGS/ANPR plaka okuma
+ * direği ve güvenlik kulübesini (`animatedGates`) kurar.
+ */
 function buildParkingVehicleGate(materials, colliders, inspectables, animatedGates) {
   const group = new THREE.Group();
   const centerX = 8.0;
   const gateZ = 23.0;
 
-  // 1. Concrete curb borders flanking the 7.2m asphalt driveway
+  // 1. 7.2 m asfalt araç giriş yolunu çevreleyen beton bordür taşları
   for (const bx of [4.25, 11.75]) {
     const curb = new THREE.Mesh(sharedGeoPool.box(0.32, 0.18, 2.8), materials.sidewalk);
     curb.position.set(bx, 0.09, 23.1);
@@ -915,7 +969,7 @@ function buildParkingVehicleGate(materials, colliders, inspectables, animatedGat
     group.add(curb);
   }
 
-  // 2. Heavy Steel Portal Columns + Overhead Gantry ("OTOPARK & ARAÇ GİRİŞİ")
+  // 2. Ağır çelik portal kolonları ve üst bilgilendirme takı ("OTOPARK & ARAÇ GİRİŞİ")
   for (const px of [4.25, 11.75]) {
     const col = new THREE.Mesh(sharedGeoPool.box(0.52, 3.25, 0.66), materials.darkSteelTrim);
     col.position.set(px, 1.625, gateZ);
@@ -966,7 +1020,7 @@ function buildParkingVehicleGate(materials, colliders, inspectables, animatedGat
   gantryLed.position.set(centerX, 3.09, gateZ);
   group.add(beacon, gantryLed);
 
-  // 3. Sliding Motorized Security Gate Leaf (7.05m wide x 2.02m tall, slides +X from x=8.0 to x=15.05 behind fence plinth wall)
+  // 3. Motorlu kayar güvenlik kapısı kanadı (7.05m x 2.02m, +X yönünde duvar arkasına kayar)
   const gateLeafGroup = new THREE.Group();
   gateLeafGroup.position.set(centerX, 0.08, gateTrackZ);
   group.add(gateLeafGroup);
@@ -1024,7 +1078,7 @@ function buildParkingVehicleGate(materials, colliders, inspectables, animatedGat
   };
   animatedGates.push(slidingGateObj);
 
-  // 4. Compact HGS / RFID Access Kiosk + ANPR Plate Camera Mast + Parking Control Booth
+  // 4. HGS / RFID geçiş kiosku + ANPR plaka tanıma kamera direği + otopark kontrol kulübesi
   const kioskCurb = new THREE.Mesh(sharedGeoPool.box(0.76, 0.16, 0.92), materials.sidewalk);
   kioskCurb.position.set(4.15, 0.08, 22.05);
   kioskCurb.receiveShadow = true;
@@ -1104,6 +1158,15 @@ function buildParkingVehicleGate(materials, colliders, inspectables, animatedGat
   return group;
 }
 
+/**
+ * ---------------------------------------------------------------------------
+ * DIŞ KAMPÜS & ŞEHİR KURUCUSU (Main Exterior Campus Entry Point)
+ * ---------------------------------------------------------------------------
+ * Çevre arazi, otopark, araçlar, enerji/soğutma bahçesi, güvenlik bariyerleri
+ * ve arka plan şehir binalarını kurarak `{ exteriorGroup }` döndürür.
+ *
+ * Bağlantılı / Called by: `main.js` -> `init()`.
+ */
 export function buildExteriorCity(
   scene,
   materials,
@@ -1275,7 +1338,7 @@ export function buildExteriorCity(
   addBoxCollider(colliders, -23.1, -18.5, 18.9, 22.3);
 
   // Exterior Utility Yards
-  // 1. East Backup Diesel Generators (x = 23.5, z = -6.5 & +1.5) + Overhead Power Cable Ladder Bridge into Güç & UPS Odası (18.0, 2.86, -11.85)
+  // 1. Doğu Yedek Dizel Jeneratör Sahası (x = 23.5) + Güç & UPS Odası üst kablo köprüsü
   const genYardGroup = new THREE.Group();
   exteriorGroup.add(genYardGroup);
 
@@ -1422,7 +1485,7 @@ export function buildExteriorCity(
   genYardGroup.add(trayHitProxy);
   inspectables.push(trayHitProxy);
 
-  // 2. North Chiller Yard (z = -17.8) + Industrial Staggered Collector Pipe Rack & Valve Yard
+  // 2. Kuzey Chiller Sahası (z = -17.8) + kademeli soğutma suyu kolektör boru rafı ve vana grubu
   const chillerYardGroup = new THREE.Group();
   exteriorGroup.add(chillerYardGroup);
 
@@ -1680,7 +1743,7 @@ export function buildExteriorCity(
   mmrWallSign.position.set(6.65, 1.48, -12.86);
   mmrExtGroup.add(mmrWallSign);
 
-  // 3. North-East Electrical Substation Transformers (TR-01 & TR-02) + OG Portal + Campus & Cross-Road HV Pylons + Power Room Bridges
+  // 3. Kuzey-Doğu Trafo Sahası (TR-01 & TR-02) + OG Portal + 34.5 kV YG Pilonları ve Güç Odası Köprüleri
   const subGroup = new THREE.Group();
   exteriorGroup.add(subGroup);
 

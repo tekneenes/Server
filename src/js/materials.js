@@ -1,3 +1,14 @@
+/**
+ * Paylaşılan PBR Materyal Kütüphanesi & Geometri Havuzu (Shared PBR Materials & Geometry Pool)
+ *
+ * - Tüm bina, kabin, dış kampüs ve ekipmanların kullandığı Three.js `MeshStandardMaterial` /
+ *   `MeshPhysicalMaterial` örneklerini tek merkezden üretir (gereksiz shader çoğalmasını önler).
+ * - `sharedGeoPool` ile aynı boyutlu kutu, silindir, düzlem vb. geometrileri bellekte önbelleğe alıp paylaşır.
+ * - Bağlantılı Dosyalar:
+ *   · `src/js/textures.js` — Zemin, cephe ve asfalt gibi prosedürel dokuları (`CanvasTexture`) sağlar.
+ *   · `src/js/main.js`, `src/js/building.js`, `src/js/exterior.js` — `materials` ve `sharedGeoPool` buradan alınır.
+ */
+
 import * as THREE from 'three';
 import {
   createRaisedFloorTexture,
@@ -8,6 +19,10 @@ import {
   createNocFloorTexture,
 } from './textures.js';
 
+/**
+ * Sahne genelinde paylaşılan PBR materyal sözlüğünü oluşturur (`src/js/main.js -> init()` içinde bir kez çağrılır).
+ * Yazılım tabanlı WebGL (`isSoftwareGl`) tespit edilirse performans için sade cam materyali kullanır.
+ */
 export function createMaterials(isSoftwareGl = false) {
   const raisedFloorTex = createRaisedFloorTexture();
   const perforatedTex = createPerforatedTileTexture();
@@ -17,7 +32,7 @@ export function createMaterials(isSoftwareGl = false) {
   const nocFloorTex = createNocFloorTexture();
 
   const materials = {
-    // Exterior surfaces
+    // Dış mekan yüzey materyalleri (Asfalt, çim, yol çizgileri vb.)
     grass: new THREE.MeshStandardMaterial({
       map: grassTex,
       roughness: 0.92,
@@ -55,7 +70,7 @@ export function createMaterials(isSoftwareGl = false) {
       polygonOffsetUnits: -1,
     }),
 
-    // Building shell & interiors
+    // Bina kabuğu, zemin ve iç mekan duvar materyalleri
     concreteExt: new THREE.MeshStandardMaterial({
       map: concreteTex,
       color: 0xdbe2ea,
@@ -142,7 +157,7 @@ export function createMaterials(isSoftwareGl = false) {
       depthWrite: false,
     }),
 
-    // Equipment metals
+    // Ekipman metalleri, cam ve teknik detay materyalleri
     rackBody: new THREE.MeshStandardMaterial({
       color: 0x161d26,
       roughness: 0.44,
@@ -246,7 +261,12 @@ export function createMaterials(isSoftwareGl = false) {
   return materials;
 }
 
-export function createGeoPool() {
+/**
+ * Geometri Yeniden Kullanım Havuzu (Geometry Reuse Pool):
+ * Aynı ölçüdeki `BoxGeometry`, `CylinderGeometry`, `PlaneGeometry`, `SphereGeometry`,
+ * `ConeGeometry` ve `TorusGeometry` nesnelerini tek kopya olarak önbellekte tutar; GPU bellek kullanımını düşürür.
+ */
+function createGeoPool() {
   const boxes = new Map();
   const cyls = new Map();
   const planes = new Map();

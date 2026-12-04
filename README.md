@@ -28,8 +28,8 @@ Zero-build (yalnızca saf ES Modülleri & Three.js) mimarisiyle hazırlanmış, 
 ## Öne Çıkan Özellikler
 
 ### 1. 24 Adımlı Rehberli Tur & 3 Gezinme Modu
-- **Rehberli Tur (Scroll):** Açılış ekranından başlayarak fare tekerleği veya ok tuşlarıyla 7 bölümde 24 sahne kartıyla (`STORY_BEATS`) tüm tesisi adım adım anlatır; 24. final kartındaki **Serbest Moda Geç** veya **İçinde Yürü (FPS)** düğmesiyle tüm kontrol panellerini açar.
-- **Serbest Kamera (`Orbit`) & İçinde Yürü (`WASD` FPS):** Çarpışma algılamalı (*collider*) yürüme modu ve tüm bina çatısını kaldıran **Çatı Kesiti** görünümü.
+- **Rehberli Tur (Scroll & Dokunmatik):** Açılış ekranından başlayarak fare tekerleği, parmak kaydırma veya ok tuşlarıyla 7 bölümde 24 sahne kartıyla (`STORY_BEATS`) tüm tesisi adım adım anlatır; üst bardaki **Serbest Keşif** düğmesiyle istendiği anda veya 24. final kartındaki **Serbest Moda Geç** / **İçinde Yürü (FPS)** düğmeleriyle tüm kontrol panellerini açar.
+- **Serbest Kamera (`Orbit`) & İçinde Yürü (`WASD` FPS + Mobil D-Pad):** Çarpışma algılamalı (*collider*) yürüme modu, tüm bina çatısını kaldıran **Çatı Kesiti** görünümü ve Serbest Keşif modunda klavye kısayolları (`T/C/F` modlar, `1–9` odalar, `R` çatı, `K` kuşbakışı, `M` kroki, `H` panel).
 - **Canlı 2D Kat Krokisi:** Anlık konum & görüş açısı göstergesi; kroki üzerinden istenen odaya tek tıkla geçiş.
 - **Tıklanabilir Ekipman İnceleyici (*Inspector*):** Kabinler, Chiller, Trafo, Jeneratör, X-Ray, Güvenlik Kapsülü, Paratoner ve CCTV direklerine tıklayarak teknik özellikleri görüntüleme.
 

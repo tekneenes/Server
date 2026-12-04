@@ -1,5 +1,14 @@
+/**
+ * Prosedürel 3D Araç Paketi (Procedural 3D Cars Pack — Harici Modül)
+ *
+ * - Dış kampüs otoparkında sergilenen 3 farklı araç modelini (Apex V12 GT, 1967 Monza Spider,
+ *   Terra-X Overland) ve metalik boya preset'lerini (`PAINT_PRESETS`) prosedürel olarak üretir.
+ * - Bağlantılı Dosya: `src/js/exterior.js` içinde `createCarsPack` ve `PAINT_PRESETS` import edilir.
+ */
+
 import * as THREE from "three";
-export const CAR_SPECS = {
+/** Araçların teknik özellik kataloğu (motor, beygir, 0-100, maksimum hız) — Inspector'da gösterilir. */
+const CAR_SPECS = {
   supercar: {
     id: "supercar",
     code: "01",
@@ -43,7 +52,7 @@ export const CAR_SPECS = {
     summary: "Çelik vinçli ön koruma demiri, şnorkel hava girişi, tavan LED projektörlü keşif sepeti, kurtarma paletleri ve beadlock arazi jantları."
   }
 };
-export const CAR_ORDER = ["supercar", "classic", "offroad"];
+const CAR_ORDER = ["supercar", "classic", "offroad"];
 export const PAINT_PRESETS = [
   {
     id: "rossonero",
@@ -109,6 +118,7 @@ export const PAINT_PRESETS = [
     clearcoatRoughness: 0.05
   }
 ];
+/** Doku oluşturulduktan sonra wrap, repeat, sRGB renk uzayı ve anizotropi ayarlarını uygular. */
 function configureTex(tex, anisotropy, isColor, repeatX = 1, repeatY = 1) {
   tex.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   tex.anisotropy = anisotropy;
@@ -120,6 +130,7 @@ function configureTex(tex, anisotropy, isColor, repeatX = 1, repeatY = 1) {
   tex.needsUpdate = true;
   return tex;
 }
+/** Karbon fiber gövde parçaları için örgü (normal + roughness) dokuları üretir. */
 function makeCarbonTextures(anisotropy) {
   const size = 128;
   const cColor = document.createElement("canvas");
@@ -155,6 +166,7 @@ function makeCarbonTextures(anisotropy) {
     bump: configureTex(new THREE.CanvasTexture(cBump), anisotropy, false, 12, 12)
   };
 }
+/** Lastik sırtı deseni (spor veya arazi/chunky) için bump/diffuse dokusu üretir. */
 function makeTireTreadTextures(anisotropy, chunky) {
   const w = 256;
   const h = 256;
@@ -216,6 +228,7 @@ function makeTireTreadTextures(anisotropy, chunky) {
     bump: configureTex(new THREE.CanvasTexture(cBump), anisotropy, false, 1, repeatY)
   };
 }
+/** Delikli/kanallı fren diski metal dokusu üretir. */
 function makeBrakeDiscTextures(anisotropy) {
   const size = 256;
   const cColor = document.createElement("canvas");
@@ -265,6 +278,7 @@ function makeBrakeDiscTextures(anisotropy) {
     roughness: configureTex(new THREE.CanvasTexture(cRough), anisotropy, false)
   };
 }
+/** Araç altındaki yumuşak zemin gölgesi (contact shadow) alfa dokusunu üretir. */
 function makeContactShadowTexture(anisotropy) {
   const size = 256;
   const canvas = document.createElement("canvas");
@@ -281,6 +295,7 @@ function makeContactShadowTexture(anisotropy) {
   ctx.fillRect(0, 0, size, size);
   return configureTex(new THREE.CanvasTexture(canvas), anisotropy, true);
 }
+/** Ön ızgara (petek) dokusunu üretir. */
 function makeGrilleTexture(anisotropy) {
   const size = 128;
   const canvas = document.createElement("canvas");
@@ -306,6 +321,7 @@ function makeGrilleTexture(anisotropy) {
   }
   return configureTex(new THREE.CanvasTexture(canvas), anisotropy, true, 8, 4);
 }
+/** Araç içi gösterge paneli (dashboard) dokusunu üretir. */
 function makeDashboardTexture(anisotropy, style) {
   const w = 512;
   const h = 128;
@@ -377,6 +393,7 @@ function makeDashboardTexture(anisotropy, style) {
   }
   return configureTex(new THREE.CanvasTexture(canvas), anisotropy, true);
 }
+/** Tüm araçların ortak kullanacağı doku paketini tek seferde derler. */
 function createCarTextureBundle(anisotropy) {
   const carbon = makeCarbonTextures(anisotropy);
   const sportTire = makeTireTreadTextures(anisotropy, false);
@@ -421,7 +438,8 @@ function createCarTextureBundle(anisotropy) {
     }
   };
 }
-export function createPaintMaterial(preset) {
+/** Metalik araç boyası materyali (`MeshPhysicalMaterial`) üretir. */
+function createPaintMaterial(preset) {
   return new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(preset.hex),
     metalness: preset.metalness,
@@ -431,7 +449,7 @@ export function createPaintMaterial(preset) {
     envMapIntensity: 1.35
   });
 }
-export function updatePaintMaterial(mat, preset) {
+function updatePaintMaterial(mat, preset) {
   mat.color.set(preset.hex);
   mat.metalness = preset.metalness;
   mat.roughness = preset.roughness;
@@ -439,6 +457,7 @@ export function updatePaintMaterial(mat, preset) {
   mat.clearcoatRoughness = preset.clearcoatRoughness;
   mat.needsUpdate = true;
 }
+/** Araç paketindeki tüm paylaşımlı gövde, cam, krom, lastik ve far materyallerini oluşturur. */
 function createSharedMaterials(textures, isSoftwareGl) {
   const carbon = new THREE.MeshStandardMaterial({
     map: textures.carbonMap,
@@ -713,6 +732,7 @@ function attachRigControls(rig) {
   };
   return rig;
 }
+/** Jant, lastik, fren diski ve kaliperden oluşan detaylı tekerlek grubunu üretir. */
 function buildDetailedWheel(style, radius, width, isRightSide, mats) {
   const root = new THREE.Group;
   const spinGroup = new THREE.Group;
@@ -851,6 +871,7 @@ function buildDetailedWheel(style, radius, width, isRightSide, mats) {
   root.add(caliper);
   return { root, spinGroup };
 }
+/** Süper spor otomobil (`supercar`) 3D gövde ve iç mekanını üretir. */
 function buildSupercarInternal(mats, textures) {
   const root = new THREE.Group;
   root.name = "car-supercar";
@@ -1255,6 +1276,7 @@ function buildSupercarInternal(mats, textures) {
   contactShadow.receiveShadow = false;
   return attachRigControls(rig);
 }
+/** Klasik coupe otomobil (`classic`) 3D gövde ve iç mekanını üretir. */
 function buildClassicInternal(mats, textures) {
   const root = new THREE.Group;
   root.name = "car-classic";
@@ -1599,6 +1621,7 @@ function buildClassicInternal(mats, textures) {
   contactShadow.receiveShadow = false;
   return attachRigControls(rig);
 }
+/** 4x4 arazi aracı (`offroad`) 3D gövde ve süspansiyonunu üretir. */
 function buildOffroadInternal(mats, textures) {
   const root = new THREE.Group;
   root.name = "car-offroad";
@@ -1942,6 +1965,11 @@ function buildOffroadInternal(mats, textures) {
   contactShadow.receiveShadow = false;
   return attachRigControls(rig);
 }
+/**
+ * Dış otoparkta kullanılan 3 farklı prosedürel 3D aracı (`supercar`, `classic`, `offroad`)
+ * üreten ana fabrika fonksiyonu.
+ * Bağlantılı / Called by: `exterior.js` -> `buildExteriorCity()`.
+ */
 export function createCarsPack(options = {}) {
   const anisotropy = options.anisotropy ?? 8;
   const isSoftwareGl = options.isSoftwareGl ?? false;

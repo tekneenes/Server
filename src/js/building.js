@@ -1,3 +1,20 @@
+/**
+ * @module building
+ * @description
+ * Tier-III Veri Merkezi Ana Bina & İç Mekan İnşaatçısı (Data Center Interior Builder)
+ * -----------------------------------------------------------------------------
+ * 36m × 26m ana bina kabuğunu, tüm iç odaları (Lobi, Güvenlik Koridoru, NOC,
+ * Beyaz Alan / White Space, Güç Odası, Soğutma Koridoru, Yangın Söndürme / FM-200,
+ * Yükleme/Staging), kayar kapıları, turnikeleri, yükseltilmiş döşemeyi, sıcak/soğuk
+ * koridorları, sunucu kabinetlerini ve tavan/çatı katmanını prosedürel olarak kurar.
+ *
+ * Bağlantılı Dosyalar / Related Modules:
+ *  - `main.js` (`buildDataCenter()` çağrısını yapar, dönen oda gruplarını culling için kullanır)
+ *  - `textures.js` (Duvar tabelaları, NOC ekranı, SCADA ve ekipman panelleri)
+ *  - `cabinets.js` (`CabinetAssetFactory` ile yüksek detaylı 42U sunucu/network rack'leri)
+ *  - `materials.js` (`sharedGeoPool` ve paylaşılan PBR materyaller)
+ *  - `controls.js` (`colliders`, `doors` ve `inspectables` dizilerini tüketir)
+ */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
@@ -38,10 +55,17 @@ import {
 import { CabinetAssetFactory } from './cabinets.js';
 import { sharedGeoPool } from './materials.js';
 
+/**
+ * Duvar ve sabit ekipmanlar için yürüyüş çarpışma kutusu (AABB collider) ekler.
+ * Bağlantılı / Used by: `controls.js` (`collidesAt()`).
+ */
 function addCollider(colliders, minX, maxX, minZ, maxZ) {
   colliders.push({ minX, maxX, minZ, maxZ });
 }
 
+/**
+ * Belirtilen koordinatlar arasına 3D duvar kutusu ekler ve opsiyonel çarpışma sınırı tanımlar.
+ */
 function addWallBox(parent, colliders, material, x1, x2, z1, z2, y1 = 0.18, y2 = 5.18, addCol = true) {
   const w = Math.abs(x2 - x1);
   const d = Math.abs(z2 - z1);
@@ -58,6 +82,10 @@ function addWallBox(parent, colliders, material, x1, x2, z1, z2, y1 = 0.18, y2 =
   return mesh;
 }
 
+/**
+ * Odalar arası otomatik kayar cam/güvenlik kapısı üretir; kamera yaklaştığında açılır.
+ * Bağlantılı / Animated in: `controls.js` (`doors` güncelleme döngüsü).
+ */
 function createSlidingDoor({
   parent,
   doors,
@@ -125,6 +153,10 @@ function createSlidingDoor({
   });
 }
 
+/**
+ * Güvenlik koridorundaki ikili tartımlı (anti-tailgating) biyometrik mantrap
+ * güvenlik kapsüllerini, yaklaşım kapılarını (`doors`) ve çarpışma sınırlarını kurar.
+ */
 function createDualSecurityCapsules({
   parent,
   doors,
@@ -141,7 +173,7 @@ function createDualSecurityCapsules({
   const capsuleGlassMat = materials.archGlass.clone();
   capsuleGlassMat.side = THREE.DoubleSide;
 
-  // Architectural transom closing y = 2.90..3.14 into overhead wall header + outer jamb wings + center pier
+  // Üst duvar başlığına bağlanan mimari lentolu alınlık + dış yan söve kanatları + orta dikme
   const transom = new THREE.Mesh(sharedGeoPool.box(2.44, 0.24, 0.34), frameMat);
   transom.position.set(0, 3.02, 0);
   transom.castShadow = true;
@@ -154,7 +186,7 @@ function createDualSecurityCapsules({
     group.add(jamb);
   }
 
-  // Central Biometric & Load-Cell Telemetry Pier between the two capsules (local x = 0)
+  // İki güvenlik kapsülü arasındaki merkezi Biyometrik & Yük Hücresi (tartım) telemetri dikmesi (yerel x = 0)
   const centerPier = new THREE.Mesh(sharedGeoPool.box(0.14, 2.9, 0.36), frameMat);
   centerPier.position.set(0, 1.45, 0);
   centerPier.castShadow = true;
@@ -203,7 +235,7 @@ function createDualSecurityCapsules({
     const cap = new THREE.Group();
     cap.position.set(spec.offsetX, 0, 0);
 
-    // 1) Threshold Sill & Weight-Sensing Load-Cell Floor Scale
+    // 1) Eşik kaidesi ve ağırlık sensörlü (Load-Cell) taban baskülü
     const sillRing = new THREE.Mesh(sharedGeoPool.cyl(0.54, 0.55, 0.036, 28), materials.chrome);
     sillRing.position.y = 0.018;
     const scaleDisk = new THREE.Mesh(sharedGeoPool.cyl(0.41, 0.41, 0.026, 24), materials.rackBody);
@@ -226,7 +258,7 @@ function createDualSecurityCapsules({
       cap.add(pad);
     }
 
-    // 2) Fixed Curved Side Glass Arcs + 4 Vertical Framing Mullions + Top Drum Canopy
+    // 2) Sabit kavisli yan cam yayları + 4 dikey taşıyıcı dikme + üst tambur başlığı
     const eastGlass = new THREE.Mesh(eastArcGeo, capsuleGlassMat);
     eastGlass.position.y = 1.34;
     const westGlass = new THREE.Mesh(westArcGeo, capsuleGlassMat);
@@ -256,7 +288,7 @@ function createDualSecurityCapsules({
     ceilingLight.position.y = 2.665;
     cap.add(crownDrum, crownChrome, ceilingLight);
 
-    // 3) Rotating Curved Interlocking Glass Door Leaves (Front +Z & Back -Z)
+    // 3) Dönen kavisli kilitli cam kapı kanatları (Ön +Z ve Arka -Z)
     const frontPivot = new THREE.Group();
     const frontLeaf = new THREE.Mesh(frontDoorGeo, capsuleGlassMat);
     frontLeaf.position.y = 1.32;
@@ -325,6 +357,9 @@ function createDualSecurityCapsules({
   parent.add(group);
 }
 
+/**
+ * NOC ve resepsiyon masaları için 5 tekerlekli ergonomik operatör koltuğu üretir.
+ */
 function createErgonomicTaskChair(materials, seatMat) {
   const chairGrp = new THREE.Group();
   const hub = new THREE.Mesh(sharedGeoPool.cyl(0.045, 0.055, 0.06, 10), materials.chrome);
@@ -368,6 +403,10 @@ function createErgonomicTaskChair(materials, seatMat) {
   return chairGrp;
 }
 
+/**
+ * Hassas Bilgisayarlı İklimlendirme (CRAC / Precision Cooling) ünitesi üretir
+ * ve tıklanabilir bilgi kartı (`userData.inspect`) bağlar.
+ */
 function createCracUnit(index, materials, inspectables, bodyMat = materials.cracBody) {
   const crac = new THREE.Group();
 
@@ -482,11 +521,21 @@ function createCracUnit(index, materials, inspectables, bodyMat = materials.crac
   return crac;
 }
 
+/**
+ * ---------------------------------------------------------------------------
+ * ANA BİNA KURUCUSU (Main Data Center Building Entry Point)
+ * ---------------------------------------------------------------------------
+ * Tüm iç mekan odalarını, duvarları, ekipmanları, kablo tavalarını, borulamaları,
+ * aydınlatmaları ve çatı grubunu kurarak `{ roofGroup, rooms, nocWallManager }`
+ * nesnesini döndürür.
+ *
+ * Bağlantılı / Called by: `main.js` -> `init()`.
+ */
 export function buildDataCenter(scene, materials, colliders, inspectables, doors) {
   const dcGroup = new THREE.Group();
   dcGroup.name = 'DataCenterBuilding';
 
-  // 1. Concrete Foundation Plinth & Interior Floors (y = 0.18)
+  // 1. Beton Temel Kaidesi ve İç Zemin Döşemeleri (Concrete Foundation Plinth & Interior Floors, y = 0.18)
   const plinth = new THREE.Mesh(sharedGeoPool.box(36.6, 0.18, 26.6), materials.darkSteelTrim);
   plinth.position.set(0, 0.09, 0);
   plinth.receiveShadow = true;
@@ -570,7 +619,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
 
   dcGroup.add(lobbyFloor, nocFloor, serverFloor, perfA, perfB, stagingFloor, powerFloor, mechFloor);
 
-  // 2. Exterior Shell Walls (x: [-18, +18], z: [-13, +13])
+  // 2. Bina Dış Kabuk Duvarları ve Pencereler (Exterior Shell Walls: x [-18, +18], z [-13, +13])
   // North wall (z = -12.82)
   addWallBox(dcGroup, colliders, materials.concreteExt, -18, 18, -13.0, -12.64);
   // East wall (x = +17.82) with Emergency Exit Doorway at z = 8.9..10.7
@@ -620,18 +669,18 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   canopy.castShadow = true;
   dcGroup.add(canopy);
 
-  // 3. Interior Partition Walls & Doorways
-  // A) Partition along z = +5.0 (Lobby/Staging vs NOC/Server Hall)
+  // 3. İç Bölme Duvarları ve Kapı Boşlukları (Interior Partition Walls & Doorways)
+  // A) z = +5.0 hattı bölme duvarı (Lobi/Staging ile NOC/Sunucu Salonu arası)
   addWallBox(dcGroup, colliders, materials.interiorWall, -18.0, -13.5, 4.88, 5.12);
   addWallBox(dcGroup, colliders, materials.interiorWall, -13.5, -11.5, 4.88, 5.12, 3.3, 5.18, false); // NOC Door header
   addWallBox(dcGroup, colliders, materials.interiorWall, -11.5, 0.0, 4.88, 5.12);
   addWallBox(dcGroup, colliders, materials.interiorWall, 0.0, 2.4, 4.88, 5.12, 3.3, 5.18, false); // Server Door header
   addWallBox(dcGroup, colliders, materials.interiorWall, 2.4, 9.0, 4.88, 5.12);
 
-  // B) Partition along z = -5.0 (Mechanical Room vs NOC)
+  // B) z = -5.0 hattı bölme duvarı (Mekanik/Soğutma Odası ile NOC arası)
   addWallBox(dcGroup, colliders, materials.interiorWall, -18.0, -7.0, -5.12, -4.88);
 
-  // C) Partition along x = -7.0 (NOC & Mechanical vs Server Hall)
+  // C) x = -7.0 hattı bölme duvarı (NOC & Mekanik Odası ile Sunucu Salonu arası)
   addWallBox(dcGroup, colliders, materials.interiorWall, -7.12, -6.88, -13.0, -10.0);
   addWallBox(dcGroup, colliders, materials.interiorWall, -7.12, -6.88, -10.0, -8.0, 3.3, 5.18, false); // Mech Door header
   addWallBox(dcGroup, colliders, materials.interiorWall, -7.12, -6.88, -8.0, -4.4);
@@ -643,7 +692,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   addWallBox(dcGroup, colliders, materials.interiorWall, -7.12, -6.88, 2.2, 4.2, 3.3, 5.18, false);
   addWallBox(dcGroup, colliders, materials.interiorWall, -7.12, -6.88, 4.2, 5.0);
 
-  // D) Partition along x = -5.0 (Lobby vs Security)
+  // D) x = -5.0 hattı bölme duvarı (Giriş Lobisi ile Güvenlik/Staging arası)
   addWallBox(dcGroup, colliders, materials.interiorWall, -5.12, -4.88, 5.0, 8.0);
   addWallBox(dcGroup, colliders, materials.interiorWall, -5.12, -4.88, 8.0, 10.2, 3.3, 5.18, false); // Mantrap Door header
   addWallBox(dcGroup, colliders, materials.interiorWall, -5.12, -4.88, 10.2, 13.0);
@@ -653,14 +702,14 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   addWallBox(dcGroup, colliders, materials.interiorWall, 2.43, 2.67, 8.0, 10.2, 3.3, 5.18, false); // Security -> Staging Door header
   addWallBox(dcGroup, colliders, materials.interiorWall, 2.43, 2.67, 10.2, 13.0);
 
-  // E) Partition along x = +9.0 (Server Hall / Staging vs Power & UPS)
+  // E) x = +9.0 hattı bölme duvarı (Sunucu Salonu/Staging ile Güç & UPS Odası arası)
   addWallBox(dcGroup, colliders, materials.interiorWall, 8.88, 9.12, -13.0, -5.0);
   addWallBox(dcGroup, colliders, materials.interiorWall, 8.88, 9.12, -5.0, -2.8, 3.3, 5.18, false); // Power North Door header
   addWallBox(dcGroup, colliders, materials.interiorWall, 8.88, 9.12, -2.8, 8.0);
   addWallBox(dcGroup, colliders, materials.interiorWall, 8.88, 9.12, 8.0, 10.2, 3.3, 5.18, false); // Power South Door header
   addWallBox(dcGroup, colliders, materials.interiorWall, 8.88, 9.12, 10.2, 13.0);
 
-  // 4. Automatic Sliding Doors
+  // 4. Otomatik Kayar Cam/Güvenlik Kapıları (Automatic Sliding Doors — `controls.js` tarafından yaklaşım sensörüyle açılır)
   // Main Exterior Entrance
   createSlidingDoor({
     parent: dcGroup,
@@ -787,8 +836,14 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     dcGroup.add(plane);
   });
 
-  // 5. ROOM 1: Giriş Lobisi & Güvenlik (x: [-18..-5], z: [+5..+13])
-  // A) Entrance Walk-Off Floor Mat (Giriş Paspası) centered directly inside Main Glass Door (x = -11.5, z = 11.72)
+  /**
+   * ---------------------------------------------------------------------------
+   * BÖLÜM 1 — ODA 1: GİRİŞ LOBİSİ & GÜVENLİK (Entrance Lobby: x [-18..-5], z [+5..+13])
+   * ---------------------------------------------------------------------------
+   * Karşılama paspası, 7/24 resepsiyon bankosu, ziyaretçi bekleme alanı ve
+   * optik hız turnikelerini (`Lobby`) kurar.
+   */
+  // A) Ana cam giriş kapısı önünde logolu karşılama paspası (Entrance Walk-Off Floor Mat, x = -11.5, z = 11.72)
   const matFrame = new THREE.Mesh(sharedGeoPool.box(3.38, 0.016, 1.56), materials.chrome);
   matFrame.position.set(-11.5, 0.19, 11.72);
   matFrame.receiveShadow = true;
@@ -804,7 +859,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   extThresholdMat.position.set(-11.5, 0.168, 13.28);
   dcGroup.add(matFrame, matCarpet, extThresholdMat);
 
-  // B) Architectural Branded Reception Desk (x = -15.35, z = 8.9, facing East +X)
+  // B) Kurumsal Resepsiyon Bankosu ve İkili Kayıt Monitörleri (Architectural Branded Reception Desk, x = -15.35, z = 8.9)
   const desk = new THREE.Group();
   desk.position.set(-15.35, 0.18, 8.9);
 
@@ -1045,8 +1100,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   dirScreen.position.set(-8.4, 2.25, 5.2);
   dcGroup.add(lobbyBrandWall, lobbyBrandFace, dirFrame, dirScreen);
 
-  // C) Visitor Waiting Lounge (2 Single Lounge Armchairs + Center Coffee Table in South-East Lobby: x = -7.35, z = 11.55)
+  // C) Ziyaretçi Bekleme Salonu — 2 tekli koltuk ve orta sehpa (Visitor Waiting Lounge, x = -7.35, z = 11.55)
   const loungeChairMat = new THREE.MeshStandardMaterial({ color: 0x243247, roughness: 0.78, metalness: 0.08 });
+  /** Lobi ziyaretçi bekleme alanı için tekli koltuk üretir. */
   function createLobbyArmchair(px, pz, yaw) {
     const lc = new THREE.Group();
     lc.position.set(px, 0.18, pz);
@@ -1135,7 +1191,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   dcGroup.add(loungeChairL, loungeChairR, coffeeTable);
   addCollider(colliders, -9.05, -5.65, 11.05, 12.2);
 
-  // D) Shared 2-Lane Optical Speed-Gate Turnstile Builder (Mantrap East Door + NOC North Lobby Door)
+  // D) Çift Hatlı Optik Hız Turnikesi Üreticisi — Mantrap ve NOC girişi (2-Lane Optical Speed-Gate Turnstile Builder)
   const laneGuideMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.5, metalness: 0.2 });
 
   const addOpticalTurnstileGate = ({
@@ -1232,7 +1288,13 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     specsText: 'Yalnızca yetkili kontrol merkezi operatörlerinin kartıyla açılan çift yönlü sensörlü geçiş turnikesidir.',
   });
 
-  // 6. ROOM 2: Genel Kontrol Merkezi (NOC) (x: [-18..-7], z: [-5..+5])
+  /**
+   * ---------------------------------------------------------------------------
+   * BÖLÜM 2 — ODA 2: GENEL KONTROL MERKEZİ / NOC (x [-18..-7], z [-5..+5])
+   * ---------------------------------------------------------------------------
+   * Canlı Micro-LED Video Wall (`createNocWallScreenManager`), 7/24 operatör
+   * konsolları, arşiv dolapları ve ağ yazıcısı istasyonunu kurar.
+   */
   // Massive 4-Panel Micro-LED Video Wall on West Wall (x = -17.34) facing East
   const nocWallManager = createNocWallScreenManager();
   const videoWallGroup = new THREE.Group();
@@ -1861,7 +1923,14 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   };
   inspectables.push(nocLocker);
 
-  // 7. ROOM 3: Ana Sunucu Salonu (x: [-7..+9], z: [-13..+5])
+  /**
+   * ---------------------------------------------------------------------------
+   * BÖLÜM 3 — ODA 3: ANA SUNUCU SALONU / WHITE SPACE (x [-7..+9], z [-13..+5])
+   * ---------------------------------------------------------------------------
+   * 60x60cm anti-statik yükseltilmiş döşeme, soğuk koridor muhafazası (Cold Aisle
+   * Containment), 42U Edge/Core/Compute/GPU/Storage kabinet sıraları (`cabinets.js`),
+   * CRAH hassas iklimlendirme üniteleri, MMR fiber odası ve FM-200 söndürme tüplerini kurar.
+   */
   // 2 Cold Aisle Containment Pods oriented East-West so NOC looks straight down the aisles!
   const pods = [
     {
@@ -2554,7 +2623,13 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   const hazardMat = new THREE.MeshStandardMaterial({ map: createHazardStripeTexture(), roughness: 0.78 });
   const darkCableMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.65, metalness: 0.12 });
 
-  // 8. ROOM 4: Güvenlik & Staging Holü (x: [-5..+9], z: [+5..+13])
+  /**
+   * ---------------------------------------------------------------------------
+   * BÖLÜM 4 — ODA 4: GÜVENLİK & DONANIM HAZIRLIK (Security & Staging: x [-5..+9], z [+5..+13])
+   * ---------------------------------------------------------------------------
+   * Biyometrik mantrap kapsülleri, 140 kV X-Ray cihazı, güvenlik masası,
+   * ESD test tezgahı, TST-01 / SEC-NVR-01 kabinleri ve yedek parça rafını kurar.
+   */
   const stgFloorStripMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.65 });
   const stgAisleMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.65 });
   const esdMatSurface = new THREE.MeshStandardMaterial({ color: 0x0f3b5c, roughness: 0.72, metalness: 0.08 });
@@ -2574,7 +2649,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     dcGroup.add(strip);
   }
 
-  // A) Biometric Mantrap Security Gate Columns & Overhead Sensor Arch inside West Entry (x = -4.25, z = 7.72 & 10.48)
+  // A) Batı girişi Biyometrik Mantrap güvenlik kapısı sütunları ve sensör kemeri (x = -4.25)
   for (const pz of [7.72, 10.48]) {
     const col = new THREE.Group();
     col.position.set(-4.25, 0.18, pz);
@@ -2604,7 +2679,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   addCollider(colliders, -4.5, -4.0, 7.45, 7.98);
   addCollider(colliders, -4.5, -4.0, 10.22, 10.75);
 
-  // B) X-Ray Equipment & Bag Security Scanner (North-West corner: x = -2.2, z = 6.25)
+  // B) 140 kV X-Ray Donanım ve Çanta Güvenlik Tarayıcısı (Kuzey-Batı köşe: x = -2.2, z = 6.25)
   const xray = new THREE.Group();
   xray.position.set(-2.2, 0.18, 6.25);
 
@@ -2779,7 +2854,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   dcGroup.add(xray);
   addCollider(colliders, -3.45, -0.95, 5.75, 6.75);
 
-  // C) Security Guard Monitoring Desk (x = -1.95, z = 11.05, facing North -Z into room) + PPE Locker
+  // C) Güvenlik Görevlisi İzleme Masası ve KKD/İSG Dolabı (x = -1.95, z = 11.05)
   const secDesk = new THREE.Group();
   secDesk.position.set(-1.95, 0.18, 11.05);
   secDesk.rotation.y = Math.PI;
@@ -2851,7 +2926,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   dcGroup.add(ppeLocker);
   addCollider(colliders, -0.17, 0.87, 11.4, 12.2);
 
-  // D) Detailed ESD Hardware Burn-In & Staging Workbench (shifted to x = 4.55 inside Staging Room)
+  // D) Antistatik ESD Donanım Test ve Hazırlık Tezgahı (Staging Workbench, x = 4.55)
   const bench = new THREE.Group();
   bench.position.set(4.55, 0.18, 11.45);
   // Tubular Steel Frame + Under-Bench Shelf + 3-Drawer ESD Tool Cabinet
@@ -3005,7 +3080,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   inspectables.push(bTop);
   dcGroup.add(bench);
 
-  // E) TST-01 Test & Burn-In Cabinet (x = 7.45, z = 11.35) + SEC-NVR-01 Security NVR Cabinet (North-West Staging: x = 3.45, z = 5.85)
+  // E) TST-01 Test/Burn-In Kabini (x = 7.45) ve SEC-NVR-01 Güvenlik Kayıt Kabini (x = 3.45)
   const secNvrCab = cabinetFactory.createCabinet({
     type: 'security',
     code: 'SEC-NVR-01',
@@ -3033,7 +3108,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   placedCabinets.push(spareRack);
   addCollider(colliders, 2.95, 8.05, 10.65, 12.15);
 
-  // F) Industrial Spare Parts & Server Logistics Rack (North-East: x = 6.4, z = 5.85) + Rolling ESD Server Lift Cart
+  // F) Yedek Parça / Sunucu Lojistik Rafı ve Tekerlekli ESD Sunucu Kaldırma Arabası
   const logRack = new THREE.Group();
   logRack.position.set(6.4, 0.18, 5.85);
   for (const rx of [-1.25, 0.0, 1.25]) {
@@ -3231,7 +3306,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     dcGroup.add(camMount, camDome);
   }
 
-  // G) Clean Overhead Power & Fiber Trays aligned to Donanım Hazırlık (SEC-NVR-01 @ x=3.45, TST-01 @ x=7.45) & Security (X-Ray @ x=-2.2)
+  // G) Güvenlik & Staging Tavan Güç ve Fiber Kablo Tavaları (Overhead Power & Fiber Trays)
   // 1) Donanım Hazırlık East-West Fiber Tray along z = 11.09 (from trunk x=3.27 to TST-01 x=7.85; no excess run in Security room)
   const stgFiberTrayEW = new THREE.Mesh(sharedGeoPool.box(4.58, 0.07, 0.36), materials.fiberTray);
   stgFiberTrayEW.position.set(5.56, 2.66, 11.09);
@@ -3362,7 +3437,13 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     stgPanelRiser
   );
 
-  // 9. ROOM 5: Güç ve UPS Odası (x: [+9..+18], z: [-13..+13])
+  /**
+   * ---------------------------------------------------------------------------
+   * BÖLÜM 5 — ODA 5: GÜÇ VE UPS ODASI (Power & UPS Room: x [+9..+18], z [-13..+13])
+   * ---------------------------------------------------------------------------
+   * N+1 yedekli 3×500 kVA UPS kabinleri, AG/ATS şalt panoları, bakır busbar
+   * dağıtım omurgası, BAT-A/B Lityum-İyon akü rafları, PDU ve SCADA ekranını kurar.
+   */
   const batModMat = new THREE.MeshStandardMaterial({
     map: createBatteryModuleTexture(),
     roughness: 0.44,
@@ -3377,7 +3458,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     roughness: 0.3,
   });
 
-  // A) 3 Modular 500 kVA UPS Cabinets along East Wall (x = 16.4, z = -9.2, -6.0, -2.8, facing West -X)
+  // A) Doğu duvarı boyunca 3 adet modüler 500 kVA UPS kabini (x = 16.4, Batı -X yönüne bakar)
   [-9.2, -6.0, -2.8].forEach((uz, idx) => {
     const upsGrp = new THREE.Group();
     upsGrp.position.set(16.4, 0.18, uz);
@@ -3439,7 +3520,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   });
   addCollider(colliders, 15.7, 17.1, -10.35, -1.7);
 
-  // B) 4 Main LV Switchgear / ATS Cubicles along North Wall (z = -11.85, facing South +Z)
+  // B) Kuzey duvarı boyunca 4 adet Ana AG Şalt / ATS Panosu (z = -11.85, Güney +Z yönüne bakar)
   const swgDefs = [
     { x: 10.6, code: 'ATS-01', role: 'ŞEBEKE / JENERATÖR' },
     { x: 12.15, code: 'AG-PANO-A', role: 'BESLEME A DAĞITIM' },
@@ -3537,7 +3618,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
 
   dcGroup.add(swgTopBus, genInCollar, genInTray);
 
-  // C) Overhead Power Ladder Tray Loop inside Power Room (Switchgear <-> UPS <-> Battery Banks)
+  // C) Güç Odası tavan kablo merdiveni döngüsü (Şalt Panoları <-> UPS <-> Akü Rafları)
   // 1) Switchgear to UPS East Tray (z = -11.85 -> x: 10.4..16.58)
   const powerTrayN = new THREE.Mesh(sharedGeoPool.box(6.35, 0.075, 0.56), materials.powerTray);
   powerTrayN.position.set(13.55, 2.78, -11.85);
@@ -3566,7 +3647,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   }
   dcGroup.add(powerTrayN, powerTrayUps);
 
-  // D) Copper Output Busbar Collector Spine (x = 15.45, z: -9.3..-2.7) -> BusMain -> Server Hall
+  // D) Bakır Çıkış Busbar Toplayıcı Omurgası -> Sunucu Salonu A/B Beslemesi
   const upsBusSpine = new THREE.Mesh(sharedGeoPool.box(0.32, 0.16, 6.75), materials.copperBus);
   upsBusSpine.position.set(15.45, 3.12, -6.0);
   const mainBusHub = new THREE.Mesh(sharedGeoPool.box(0.56, 0.28, 0.56), materials.darkSteelTrim);
@@ -3637,7 +3718,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     dcGroup.add(tapBox, dropConduit);
   }
 
-  // E) 2 Modular Lithium-Ion Battery Rack Banks (BAT-A at x = 11.8, BAT-B at x = 15.4) + Overhead DC Cable Trays to UPS!
+  // E) 2 Modüler Lityum-İyon Akü Grubu (BAT-A ve BAT-B) + UPS tavan DC kablo tavaları
   [11.8, 15.4].forEach((bx, bIdx) => {
     const bankName = bIdx === 0 ? 'BAT-A' : 'BAT-B';
     const batGroup = new THREE.Group();
@@ -3755,7 +3836,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     dcGroup.add(rod);
   }
 
-  // F) Critical Step-Down / Isolation PDU Cabinet (x = 10.15, z = -0.25) + Wall SCADA Display & EPO
+  // F) Kritik İzolasyon PDU Kabini + Duvar Güç SCADA Ekranı ve Acil Durdurma (EPO) Butonu
   const pduCab = new THREE.Group();
   pduCab.position.set(10.15, 0.18, -0.25);
   const pduBody = new THREE.Mesh(sharedGeoPool.box(1.05, 2.02, 1.1), materials.rackBody);
@@ -3814,8 +3895,15 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   epoBtn.position.set(9.18, 1.42, -2.35);
   dcGroup.add(scadaFrame, scadaScreen, epoBtn);
 
-  // 10. ROOM 6: Mekanik ve Soğutma Odası (x: [-18..-7], z: [-13..-5])
-  // A) Merkezi Elektrik Yangını Söndürme Deposu (Novec 1230 / FM-200 + N2 Pilot & CO2/Kuru Kimyevi) at SW Corner (-16.1, -6.75) — NO EXTERNAL PIPING YET!
+  /**
+   * ---------------------------------------------------------------------------
+   * BÖLÜM 6 — ODA 6: MEKANİK VE SOĞUTMA ODASI (Cooling Room: x [-18..-7], z [-13..-5])
+   * ---------------------------------------------------------------------------
+   * Merkezi Novec 1230 temiz gazlı yangın deposu, dış chiller duvar geçişleri,
+   * 3000L termal tampon tankı, plakalı eşanjör (PHE-01), 3 adet VFD soğutma pompası
+   * ve glikol dozaj/BMS kontrol ünitelerini kurar.
+   */
+  // A) Merkezi Elektrik Yangını Söndürme Deposu (Novec 1230 / FM-200 + N2 Pilot & CO2 Tüpleri, Güney-Batı Köşe)
   const cleanFireDepot = new THREE.Group();
   cleanFireDepot.position.set(-16.1, 0.18, -6.75);
 
@@ -3986,7 +4074,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   dcGroup.add(cleanFireDepot, depotSign);
   addCollider(colliders, -17.45, -14.85, -8.0, -5.45);
 
-  // B) Exterior Chiller Wall Penetration Collars & Primary Collector Manifold (z = -12.35, x = -14.0..-8.0)
+  // B) Dış Chiller Sahasından gelen boru duvar geçiş manşonları ve ana kolektör (z = -12.35)
   for (const [cx, cMat] of [
     [-13.85, materials.pipeSupply],
     [-13.15, materials.pipeReturn],
@@ -4020,7 +4108,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   }
   dcGroup.add(primSupCol, primRetCol);
 
-  // C) Thermal Buffer Tank (BUFFER-01 · 3000 L) at x = -16.5, z = -11.2 & Expansion Tank at x = -15.25, z = -11.4
+  // C) Termal Tampon Tankı (BUFFER-01 · 3000 L) ve Genleşme Tankı (Expansion Tank)
   const bufGrp = new THREE.Group();
   bufGrp.position.set(-16.5, 0.18, -11.2);
   for (const [lx, lz] of [
@@ -4085,7 +4173,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   dcGroup.add(expGrp);
   addCollider(colliders, -15.65, -14.85, -11.8, -11.0);
 
-  // D) Plate Heat Exchanger (PHE-01 · Free Cooling / Isolation) at North-East (x = -8.25, z = -11.35)
+  // D) Plakalı Eşanjör (PHE-01 · Free Cooling / Hidrolik İzolasyon, Kuzey-Doğu köşe)
   const pheGrp = new THREE.Group();
   pheGrp.position.set(-8.25, 0.18, -11.35);
   const pheBase = new THREE.Mesh(sharedGeoPool.box(1.38, 0.12, 0.86), materials.darkSteelTrim);
@@ -4130,7 +4218,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   dcGroup.add(pheGrp);
   addCollider(colliders, -9.0, -7.5, -11.85, -10.85);
 
-  // E) 3 Detailed VFD Chilled-Water Centrifugal Pumps (P-01, P-02, P-03) + Suction Header & Valves
+  // E) 3 Adet VFD Frekans İnvertörlü Soğutma Suyu Santrifüj Pompası (P-01, P-02, P-03) + Emme Kolektörü & Vanalar
   const suctionHeader = new THREE.Mesh(sharedGeoPool.cyl(0.13, 0.13, 7.6, 14), materials.pipeReturn);
   suctionHeader.rotation.z = Math.PI / 2;
   suctionHeader.position.set(-12.2, 0.88, -11.65);
@@ -4240,7 +4328,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     inspectables.push(volute);
   });
 
-  // F) VFD Pump Drive & BMS Cabinet + Glycol Dosing Unit (South Wall: z = -5.6) + East Wall Cooling SCADA
+  // F) VFD Pompa Sürücü & BMS Panosu + Glikol Dozaj Ünitesi + Soğutma SCADA Ekranı
   const vfdGrp = new THREE.Group();
   vfdGrp.position.set(-11.8, 0.18, -5.62);
   const vfdBody = new THREE.Mesh(sharedGeoPool.box(2.35, 1.96, 0.68), materials.rackBody);
@@ -4442,7 +4530,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     hangerMatrices.push(new THREE.Matrix4().compose(_fpPos, _fpQuat, _fpScale));
   };
 
-  // 1) Central Depot Riser (-16.6, 2.32 -> 4.28, -5.81) + 5-Zone Directional Selector Valve Manifold (x = -16.6 .. -13.2)
+  // 1) Merkezi Yangın Deposu Ana Çıkış Borusu ve 5 Bölgeli Yön Seçici Vana Manifoldu (Selector Valve Manifold)
   addFirePipe(-16.6, 2.32, -5.81, -16.6, 4.28, -5.81, 0.052);
   addFirePipe(-16.6, 4.28, -5.81, -13.2, 4.28, -5.81, 0.052);
 
@@ -4469,13 +4557,13 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   firePipeGroup.add(manifoldProxy);
   inspectables.push(manifoldProxy);
 
-  // 2) ZONE 1 — Soğutma Odası Local Electrical & Pump Protection
+  // 2) BÖLGE 1 (ZONE 1) — Soğutma Odası yerel elektrik panosu ve pompa yangın koruma hattı
   addFirePipe(-13.9, 4.28, -5.81, -13.9, 4.28, -8.8, 0.036);
   addFirePipe(-13.9, 4.28, -8.8, -8.8, 4.28, -8.8, 0.034);
   for (const nx of [-13.9, -11.4, -8.8]) addFireNozzle(nx, 4.28, -8.8);
   addFireHanger(-11.4, 4.28, -8.8);
 
-  // 3) ZONE 2 & ZONE 3 — Kontrol Merkezi (NOC) & Giriş Lobisi
+  // 3) BÖLGE 2 & 3 (ZONE 2 & 3) — Genel Kontrol Merkezi (NOC) ve Giriş Lobisi söndürme kolları
   addFirePipe(-15.3, 4.28, -5.81, -15.3, 4.28, -3.9, 0.038);
   addFirestopCollar(-15.3, 4.28, -5.0, 'z');
   addFirePipe(-15.3, 4.28, -3.9, -12.5, 4.28, -3.9, 0.038);
@@ -4496,7 +4584,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   for (const nx of [-14.4, -11.5, -7.6]) addFireNozzle(nx, 4.28, 9.4);
   addFireHanger(-11.5, 4.28, 9.4);
 
-  // 4) MAIN EAST TRUNK — Cooling Room -> Sunucu Salonu (split at -7 & +9) -> Güç & UPS
+  // 4) ANA DOĞU YANGIN HATTI (MAIN EAST TRUNK) — Soğutma Odası -> Sunucu Salonu (-7/+9 geçişli) -> Güç & UPS Odası
   addFirePipe(-14.6, 4.28, -5.81, -14.6, 4.28, -10.25, 0.044);
   addFirePipe(-14.6, 4.28, -10.25, -14.6, 4.34, -10.25, 0.044);
   addFirePipe(-14.6, 4.34, -10.25, -7.0, 4.34, -10.25, 0.044);
@@ -4515,7 +4603,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     firePipeGroup.add(rod);
   }
 
-  // N+1 Redundant Check-Valve & Motorized Isolation Cross-Tie into Sunucu Salonu's Independent FM-200 Header (x = 8.3, y = 4.50)
+  // N+1 Yedekli Çekvalf ve Motorlu İzolasyon Geçiş Vanası (Sunucu Salonu FM-200 hattına çapraz bağlantı)
   addFirePipe(8.3, 4.34, -10.25, 8.3, 4.5, -10.25, 0.034);
   const checkTieValve = new THREE.Mesh(sharedGeoPool.cyl(0.065, 0.065, 0.14, 12), materials.chrome);
   checkTieValve.position.set(8.3, 4.42, -10.25);
@@ -4529,7 +4617,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   };
   inspectables.push(checkTieValve);
 
-  // 5) ZONE 5 — Güç & UPS Odası Spine & Branches (ATS/Switchgear, UPS-01..03, BAT-A/B, PDU)
+  // 5) BÖLGE 5 (ZONE 5) — Güç & UPS Odası ana söndürme omurgası (Şalt, UPS-01..03, BAT-A/B, PDU)
   addFirePipe(13.5, 4.34, -11.35, 13.5, 4.34, 9.2, 0.042);
   addFirePipe(10.6, 4.34, -11.35, 15.4, 4.34, -11.35, 0.032);
   for (const nx of [10.8, 13.5, 15.2]) addFireNozzle(nx, 4.34, -11.35);
@@ -4544,7 +4632,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   for (const nx of [11.8, 15.2]) addFireNozzle(nx, 4.34, 9.2);
   for (const hz of [-8.0, -2.0, 4.8, 8.2]) addFireHanger(13.5, 4.34, hz);
 
-  // 6) ZONE 4 — Güvenlik & Staging Holü (SEC-NVR-01, X-Ray, ESD Test Bench, TST-01)
+  // 6) BÖLGE 4 (ZONE 4) — Güvenlik & Staging Holü (SEC-NVR-01, X-Ray, ESD Tezgah, TST-01) söndürme hattı
   addFirePipe(13.5, 4.34, 8.2, -3.6, 4.34, 8.2, 0.036);
   addFirestopCollar(9.0, 4.34, 8.2, 'x');
   addFirestopCollar(2.55, 4.34, 8.2, 'x');
@@ -4749,7 +4837,14 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     },
   };
 
-  // 11. Removable Roof Assembly (for "Çatı Kesiti" Cutaway Inspection!)
+  /**
+   * ---------------------------------------------------------------------------
+   * BÖLÜM 7 — SÖKÜLEBİLİR ÇATI VE PARATONER SİSTEMİ (Removable Roof & Lightning Protection)
+   * ---------------------------------------------------------------------------
+   * "Çatı Kesiti" düğmesine basıldığında (`setRoofRemoved`) tamamen gizlenebilen
+   * çatı döşemesi, 3 adet taze hava/basınçlandırma klima santrali (AHU), çatı HVAC
+   * kanalları ve IEC 62305 ESE aktif paratoner + Faraday kafesi ağını kurar.
+   */
   const roofGroup = new THREE.Group();
   roofGroup.name = 'DataCenterRoof';
 
@@ -4816,6 +4911,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   };
 
   // Helper to collect flanged rectangular sheet-metal HVAC duct geometry for merged single-draw-call rendering
+  /** Çatı üzerindeki flanşlı dikdörtgen HVAC havalandırma kanalı geometrilerini tek mesh'te toplar. */
   function addRoofDuct(x1, z1, x2, z2, w, h, yCenter, withCurb = false) {
     const dx = x2 - x1;
     const dz = z2 - z1;

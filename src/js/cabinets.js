@@ -1,3 +1,17 @@
+/**
+ * @module cabinets
+ * @description
+ * Yüksek Detaylı 42U Sunucu & Network Kabinet Fabrikası (42U Rack & Server Asset Factory)
+ * -----------------------------------------------------------------------------
+ * Veri merkezi Beyaz Alanındaki (White Space) 42U sunucu, network, storage ve
+ * GPU kabinetlerini `InstancedMesh` ve birleştirilmiş geometriler (`mergeGeometries`)
+ * kullanarak yüksek FPS ile üretir. Arka kablo demetleri, PDU şeritleri, ön perfore
+ * mesh kapılar ve yanıp sönen durum LED'leri bu modülde oluşturulur.
+ *
+ * Bağlantılı Dosyalar / Related Modules:
+ *  - `building.js` (`CabinetAssetFactory` örneği oluşturup sunucu koridorlarına yerleştirir)
+ *  - `main.js` (`tick()` içinde `updateLeds()` çağrısıyla LED animasyonlarını günceller)
+ */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -9,6 +23,7 @@ const _tempMat = new THREE.Matrix4();
 
 const CHASSIS_WIDTH = 0.74;
 
+/** 2D Canvas üzerine cihaz ön/arka yüzü çizip Three.js `CanvasTexture` üretir. */
 function createCanvasTex(w, h, drawFn, { srgb = true, repeatX = 1, repeatY = 1, scale } = {}) {
     const texScale = scale ?? (w >= 1024 ? 0.5 : 1);
     const canvas = document.createElement('canvas');
@@ -29,6 +44,7 @@ function createCanvasTex(w, h, drawFn, { srgb = true, repeatX = 1, repeatY = 1, 
     return tex;
 }
 
+/** Birden fazla `BufferGeometry` parçasını tek bir draw-call geometrisi halinde birleştirir. */
 function buildMergedGeo(parts) {
     if (!parts || parts.length === 0) return null;
     const normalized = parts.map((g) => (g.index ? g.toNonIndexed() : g));
@@ -44,6 +60,7 @@ function buildMergedGeo(parts) {
  * Converts texture pixel coordinates (px, py) on a front faceplate into local
  * 3D coordinates relative to the unit's center (0, 0, 0).
  */
+/** 2D doku piksel koordinatını `(px, py)` 3D rack ön yüz yerel koordinatına çevirir. */
 function texPxToLocal(px, py, texW, texH, unitH) {
     return {
         x: (px / texW - 0.5) * CHASSIS_WIDTH,
@@ -55,6 +72,7 @@ function texPxToLocal(px, py, texW, texH, unitH) {
 // HIGH-DETAIL FACEPLATE TEXTURE & PORT LAYOUT GENERATORS
 // ============================================================================
 
+/** Kabinet ön ve arka kapıları için altıgen delikli (perforated mesh) alfa dokusu üretir. */
 function createPerforatedMeshTexture(repeatX = 9, repeatY = 24) {
     return createCanvasTex(128, 128, (ctx, w, h) => {
         ctx.clearRect(0, 0, w, h);
@@ -87,6 +105,7 @@ function createPerforatedMeshTexture(repeatX = 9, repeatY = 24) {
     }, { repeatX, repeatY });
 }
 
+/** Kabinet üst alınlığı için kod ve görev yazan ışıklı etiket dokusu üretir (`EDGE`, `CORE`, `POD-A` vb.). */
 function createHeaderBadgeTexture(code, roleText, accentHex) {
     return createCanvasTex(512, 96, (ctx, w, h) => {
         ctx.fillStyle = '#0b121c';
@@ -108,6 +127,7 @@ function createHeaderBadgeTexture(code, roleText, accentHex) {
     });
 }
 
+/** 19-inç rack montaj kulaklarını ve vida deliklerini 2D canvas üzerine çizer. */
 function drawRackEars(ctx, w, h, earW = 24) {
     ctx.fillStyle = '#293548';
     ctx.fillRect(0, 0, earW, h);
@@ -135,6 +155,7 @@ function drawRackEars(ctx, w, h, earW = 24) {
     }
 }
 
+/** Ethernet / SFP+ / QSFP28 port yuvası ve altın temas pinlerini doku üzerine çizer. */
 function drawPortSocket(ctx, x, y, pw, ph, { isQsfp = false, hasGoldPins = true } = {}) {
     // Metallic outer cage shield
     ctx.fillStyle = '#475569';
@@ -162,6 +183,7 @@ function drawPortSocket(ctx, x, y, pw, ph, { isQsfp = false, hasGoldPins = true 
  * Builds 1U 48-Port 25G/10G Switch Faceplate (1024x128) AND returns exact port descriptors
  * so 3D cable boots, patch cords, and above-port LEDs align to sub-millimeter accuracy.
  */
+/** 48-portlu 1U Top-of-Rack / Access Switch dokusunu ve hizalı LED koordinatlarını üretir. */
 function createSwitch1UAsset(unitH = 0.082) {
     const W = 1024;
     const H = 128;
@@ -301,6 +323,7 @@ function createSwitch1UAsset(unitH = 0.082) {
 /**
  * Builds 2U 36-Port 100G QSFP28 Spine/SAN Switch Faceplate (1024x192) & port coordinates.
  */
+/** Yüksek yoğunluklu 2U Spine/Aggregation Switch ön yüzü ve LED konumlarını üretir. */
 function createSwitch2UAsset(unitH = 0.165) {
     const W = 1024;
     const H = 192;
@@ -393,6 +416,7 @@ function createSwitch2UAsset(unitH = 0.165) {
 /**
  * Builds 1U 48-Port Structured Patch Panel Faceplate (1024x128) & port coordinates.
  */
+/** 24-portlu 1U Fiber/Cat6A Patch Panel dokusunu ve port haritasını üretir. */
 function createPatchPanel1UAsset(unitH = 0.082) {
     const W = 1024;
     const H = 128;
@@ -462,6 +486,7 @@ function createPatchPanel1UAsset(unitH = 0.082) {
 /**
  * Builds 1U Horizontal Brush & Finger-Duct Cable Manager texture (1024x96).
  */
+/** Kablo düzenleyici fırça paneli (1U Brush Cable Manager) dokusunu üretir. */
 function createBrushManagerTexture() {
     return createCanvasTex(1024, 96, (ctx, w, h) => {
         ctx.fillStyle = '#18202c';
@@ -496,6 +521,7 @@ function createBrushManagerTexture() {
 /**
  * Builds 8U Modular Core Spine Switch Chassis (1024x512) with 6 Line Cards & exact port layout.
  */
+/** Modüler Core Router / Firewall (8U–10U şasi) ön yüzü, hat kartları ve LED haritasını üretir. */
 function createCoreChassisAsset(unitH = 0.62) {
     const W = 1024;
     const H = 512;
@@ -619,6 +645,7 @@ function createCoreChassisAsset(unitH = 0.62) {
  * Includes NVMe hot-swap drive bays, perforated honeycomb airflow vents, OLED telemetry,
  * power/UID rack-ear buttons, and returns drive-bay + system-ear LED coordinates.
  */
+/** 1U veya 2U Compute (NVMe / Çift Soket) sunucu ön yüzünü ve durum LED'lerini üretir. */
 function createComputeServerAsset(is2U = false, unitH = is2U ? 0.165 : 0.082) {
     const W = 1024;
     const H = is2U ? 192 : 128;
@@ -723,6 +750,7 @@ function createComputeServerAsset(is2U = false, unitH = is2U ? 0.165 : 0.082) {
  * Builds 4U Multi-Node Blade / GPU AI Server Chassis (1024x256, height 0.34m)
  * — unmistakably a high-density server sled bank rather than network gear!
  */
+/** Yapay zekâ / HPC iş yükleri için 4U 8×GPU Blade sunucu şasisi dokusunu üretir. */
 function createGpuBlade4UAsset(unitH = 0.34) {
     const W = 1024;
     const H = 256;
@@ -796,6 +824,7 @@ function createGpuBlade4UAsset(unitH = 0.34) {
 /**
  * Builds 4U High-Density SAN Storage Array (1024x256, 3x16 = 48 bays) with per-bay LEDs.
  */
+/** 4U 24-diskli yüksek kapasiteli SAN/NVMe Storage Array ön yüzünü üretir. */
 function createStorageArray4UAsset(unitH = 0.34) {
     const W = 1024;
     const H = 256;
@@ -845,6 +874,7 @@ function createStorageArray4UAsset(unitH = 0.34) {
     return { tex, leds };
 }
 
+/** Kabinet arka yüzü için çift güç kaynağı (PSU A/B), fan modülü ve BMC yönetim portları dokusu üretir. */
 function createRearHardwareTexture() {
     return createCanvasTex(1024, 256, (ctx, w, h) => {
         ctx.fillStyle = '#18202c';
@@ -904,6 +934,7 @@ function createRearHardwareTexture() {
     });
 }
 
+/** Kabinet arka dikey A-Feed (mavi) ve B-Feed (turuncu) akıllı PDU şerit dokusunu üretir. */
 function createVerticalPduTexture(isFeedA) {
     return createCanvasTex(64, 512, (ctx, w, h) => {
         ctx.fillStyle = isFeedA ? '#7f1d1d' : '#1e3a8a';
@@ -936,6 +967,7 @@ function createVerticalPduTexture(isFeedA) {
  * starting at exact port coordinates and routing into the left/right vertical finger ducts
  * (plus optional vertical jumper cords dropping straight through an adjacent brush bar).
  */
+/** Portlardan çıkıp yan kablo kanallarına kıvrılan 3D fiber/patch kablo demeti geometrisi üretir. */
 function buildPortHarnessBundle(ports, {
     zFront,
     patchedIndices,
@@ -1011,6 +1043,7 @@ function buildPortHarnessBundle(ports, {
     };
 }
 
+/** Kabinet arkasında C13/C14 güç kablolarının A/B PDU şeritlerine gidiş geometrisini oluşturur. */
 function buildRearHarnessGeometry(sideSign, hasBoot = true) {
     const parts = [];
     const startX = sideSign * 0.25;
@@ -1031,6 +1064,7 @@ function buildRearHarnessGeometry(sideSign, hasBoot = true) {
     return buildMergedGeo(parts);
 }
 
+/** Sunucuların arkasından dikey veri omurgasına çıkan uplink kablo geometrisini üretir. */
 function buildRearDataUplinkGeo() {
     const parts = [];
     for (const offset of [-0.126, -0.155, -0.185]) {
@@ -1045,6 +1079,7 @@ function buildRearDataUplinkGeo() {
     return buildMergedGeo(parts);
 }
 
+/** Dikey kablo düzenleyici tarak dişlerinin (finger duct teeth) tek geometri halini üretir. */
 function buildFingerDuctTeethGeo() {
     const teeth = [];
     for (let y = 0.2; y <= 2.12; y += 0.09) {
@@ -1059,9 +1094,14 @@ function buildFingerDuctTeethGeo() {
 }
 
 // ============================================================================
-// MAIN CABINET ASSET FACTORY
+// ANA KABİNET VARLIK FABRİKASI (Main Cabinet Asset Factory)
 // ============================================================================
 
+/**
+ * Ortak rack şasi, sunucu/switch/GPU modülü ve LED geometrilerini bir kez
+ * derleyerek tüm kabinetlerin GPU'da tek seferde (`InstancedMesh`) çizilmesini sağlar.
+ * Bağlantılı / Used in: `building.js`, `main.js` (LED & fan animasyonu).
+ */
 export class CabinetAssetFactory {
     constructor() {
         const perfTex = createPerforatedMeshTexture(9, 24);
@@ -1255,7 +1295,7 @@ export class CabinetAssetFactory {
             },
         };
 
-        // Shared geometries (TOP CHIMNEYS & OVERHEAD DROP TUBES ARE 100% UNCHANGED)
+        // Paylaşılan ortak geometriler (Üst baca ve tavan iniş boruları)
         this.geos = {
             post: new THREE.BoxGeometry(0.055, 2.22, 0.055),
             rail: new THREE.BoxGeometry(0.04, 2.08, 0.04),
@@ -1290,10 +1330,11 @@ export class CabinetAssetFactory {
         };
         this.hitBoxMat = new THREE.MeshBasicMaterial({ visible: false });
 
-        // Registry of LED emitters collected during cabinet construction
+        // Kabinet kurulumu sırasında toplanan LED noktalarının geçici listesi
         this.ledDefs = [];
     }
 
+    /** Tavan fiber sepetinden kabinet tepesine inen sarı/mavi fiber drop borusu geometrisi. */
     _buildFiberDropTube() {
         // Rises from Front Fiber Chimney (z = +0.26) straight up into Fiber Tray center (y = 2.50, z = +0.26)
         const curve = new THREE.CatmullRomCurve3([
@@ -1305,6 +1346,7 @@ export class CabinetAssetFactory {
         return new THREE.TubeGeometry(curve, 12, 0.019, 7, false);
     }
 
+    /** Tavan A/B busbar hattından kabinet arkasına inen güç kablosu kanalı geometrisi. */
     _buildPowerDropTube(sideSign) {
         // Rises from Rear Power Chimney (z = -0.26) straight up into Power Tray center (y = 2.68, z = -0.26)
         const curve = new THREE.CatmullRomCurve3([
@@ -1319,6 +1361,10 @@ export class CabinetAssetFactory {
     /**
      * Builds a 42U detailed cabinet:
      * type: 'switch' | 'server' | 'storage' | 'staging' | 'security'
+     */
+    /**
+     * Tekil bir 42U kabinet (`Group`) üretir (genelde lobi/özel gösterim veya tekli rack'ler için).
+     * Toplu beyaz alan sıraları için performanslı `createInstancedCabinetBatch()` kullanılır.
      */
     createCabinet({
         type = 'server',
@@ -1351,7 +1397,7 @@ export class CabinetAssetFactory {
                 post.castShadow = true;
                 group.add(post);
             }
-            // Internal 19-inch mounting rails
+            // İç 19-inç rack montaj dikmeleri (Rails)
             for (const rz of [-0.41, 0.41]) {
                 const rail = new THREE.Mesh(this.geos.rail, this.mats.rail);
                 rail.position.set(px * 0.89, 1.14, rz);
@@ -1359,7 +1405,7 @@ export class CabinetAssetFactory {
             }
         }
 
-        // Optional outer end-of-row side panels
+        // Sıra başı/sonu kabinetler için opsiyonel dış yan kapak panelleri
         if (showLeftSide) {
             const spL = new THREE.Mesh(this.geos.sidePanel, this.mats.sidePanel);
             spL.position.set(-0.445, 1.14, 0);
@@ -1373,7 +1419,7 @@ export class CabinetAssetFactory {
             group.add(spR);
         }
 
-        // Dual Top Brush Chimneys: Front Fiber Chimney (+0.26 Z) & Rear Power Chimney (-0.26 Z)
+        // Çift Üst Fırçalı Kablo Bacası: Ön Fiber Bacası (+0.26 Z) & Arka Güç Bacası (-0.26 Z)
         // (Kept completely intact to preserve overhead cable tray links)
         const chimneyFiber = new THREE.Mesh(this.geos.chimney, this.mats.rail);
         chimneyFiber.position.set(0, 2.29, 0.26);
@@ -1416,7 +1462,7 @@ export class CabinetAssetFactory {
             group.add(whipA, whipB);
         }
 
-        // 2. Vertical 0U Rear Redundant PDUs (Red Feed A & Blue Feed B) + Rear Data Trunk
+        // 2. Arka Dikey 0U Yedekli PDU'lar (Kırmızı Feed A & Mavi Feed B) + Arka Veri Omurgası
         const pduA = new THREE.Mesh(this.geos.pduBar, this.mats.pduA);
         pduA.position.set(-0.36, 1.14, -0.38);
         const pduB = new THREE.Mesh(this.geos.pduBar, this.mats.pduB);
@@ -1425,7 +1471,7 @@ export class CabinetAssetFactory {
         rearDataTrunk.position.set(-0.32, 1.14, -0.34);
         group.add(pduA, pduB, rearDataTrunk);
 
-        // Front Vertical Finger-Duct Cable Managers + Multi-Colored Vertical Trunk Bundles
+        // Ön Dikey Kablo Tarakları (Finger-Duct) + Çok Renkli Dikey Omurga Kablo Demetleri
         for (const side of [-1, 1]) {
             const duct = new THREE.Mesh(this.geos.fingerDuct, this.mats.ductPlastic);
             duct.position.set(side * 0.372, 0, 0.436);
@@ -1453,13 +1499,13 @@ export class CabinetAssetFactory {
             group.add(t1, t2);
         }
 
-        // Determine whether this server rack is a 100% Pure Compute/GPU Rack (no front switch)
-        // or a ToR-managed Compute Rack (1U ToR switch at U42 + pure compute servers below)
+        // Bu sunucu kabininin %100 saf Compute/GPU kabini mi (ön switch yok) yoksa
+        // U42'de 1U ToR switch içeren yönetimli Compute kabini mi olduğunu belirle
         const numMatch = /(\d+)$/.exec(code);
         const cabNumber = numMatch ? parseInt(numMatch[1], 10) : 1;
         const isPureComputeRack = type === 'server' && cabNumber % 2 === 0;
 
-        // 3. Populate Internal 3D Hardware Stack + Port-Aligned Patch Cables + LED Coordinates
+        // 3. İç 3D Donanım Yığınını + Port Hizalı Patch Kabloları + LED Koordinatlarını Yerleştir
         const roleMeta = {
             switch: { label: 'AĞ & CORE SWITCH', accent: '#38bdf8', beacon: this.mats.beaconSwitch },
             server: {
@@ -1473,7 +1519,7 @@ export class CabinetAssetFactory {
         }[type];
 
         if (type === 'switch') {
-            // Top Patch Panel + 1U Brush Bar + 2x 1U 48P-25G Leaf Switches
+            // Üst Patch Panel + 1U Fırça Paneli + 2× 1U 48P-25G Leaf Switch
             this._addHardwareUnit(group, this.geos.chassis1U, this.mats.patch1U, 2.11);
             this._addPatchBundle(group, this.bundles.patch1, 2.11, pendingLeds, null);
             this._addBrushManager(group, 2.025);
@@ -1493,7 +1539,7 @@ export class CabinetAssetFactory {
             this._addRearPowerCords(group, coreY);
             this._addRearPowerCords(group, coreY - 0.18);
 
-            // Lower 1U Brush Bar + Patch Panel + 2x 2U 100G-QSFP Distribution Switches
+            // Alt 1U Fırça Paneli + Patch Panel + 2× 2U 100G-QSFP Dağıtım Switch'i
             this._addBrushManager(group, 0.945);
             this._addHardwareUnit(group, this.geos.chassis1U, this.mats.patch1U, 0.86);
             this._addPatchBundle(group, this.bundles.patch1, 0.86, pendingLeds, null);
@@ -1504,13 +1550,13 @@ export class CabinetAssetFactory {
                 this._addRearPowerCords(group, dy);
             }
         } else if (type === 'storage') {
-            // Top 2U Fibre-Channel SAN Switch + 1U Brush Manager + 2U SAN Switch
+            // Üst 2U Fibre-Channel SAN Switch + 1U Fırça Paneli + 2U SAN Switch
             this._addHardwareUnit(group, this.geos.chassis2U, this.mats.switch2U, 2.07);
             this._addPatchBundle(group, this.bundles.san, 2.07, pendingLeds, 0.414);
             this._addRearPowerCords(group, 2.07);
             this._addBrushManager(group, 1.945);
 
-            // 4 x 4U High-Density NVMe/SAS Storage Arrays
+            // 4 × 4U Yüksek Yoğunluklu NVMe/SAS Depolama Dizisi (Storage Array)
             for (let j = 0; j < 4; j++) {
                 const jy = 1.66 - j * 0.37;
                 this._addHardwareUnit(group, this.geos.chassis4U, this.mats.storage4U, jy);
@@ -1518,7 +1564,7 @@ export class CabinetAssetFactory {
                 this._registerUnitLeds(pendingLeds, this.layouts.storageLeds, jy, 0.424, j * 31);
             }
         } else if (type === 'security') {
-            // Top 1U PoE++ Camera Switch + 1U Brush Bar + 1U Patch Panel
+            // Üst 1U PoE++ Kamera Switch'i + 1U Fırça Paneli + 1U Patch Panel
             this._addHardwareUnit(group, this.geos.chassis1U, this.mats.switch1U, 2.11);
             this._addPatchBundle(group, this.bundles.sw1PoE, 2.11, pendingLeds, 0.404, { poeMode: true });
             this._addRearPowerCords(group, 2.11);
@@ -1526,7 +1572,7 @@ export class CabinetAssetFactory {
             this._addHardwareUnit(group, this.geos.chassis1U, this.mats.patch1U, 1.94);
             this._addPatchBundle(group, this.bundles.patch1, 1.94, pendingLeds, null);
 
-            // 2 x 1U Biometric & Access Control Servers + 3 x 4U 4K NVR Storage Arrays
+            // 2 × 1U Biyometrik & Geçiş Kontrol Sunucusu + 3 × 4U 4K NVR Kayıt Dizisi
             for (const sY of [1.82, 1.71]) {
                 this._addHardwareUnit(group, this.geos.chassis1U, this.mats.srv1U, sY, true);
                 this._addRearPowerCords(group, sY);
@@ -1539,7 +1585,7 @@ export class CabinetAssetFactory {
                 this._registerUnitLeds(pendingLeds, this.layouts.storageLeds, jy, 0.424, j * 43);
             }
         } else if (type === 'staging') {
-            // 1U Test Switch + 1U Brush Bar + Mixed Test Compute & GPU Nodes
+            // 1U Test Switch'i + 1U Fırça Paneli + Karma Test Compute & GPU Düğümleri
             this._addHardwareUnit(group, this.geos.chassis1U, this.mats.switch1U, 2.11);
             this._addPatchBundle(group, this.bundles.sw1Staging, 2.11, pendingLeds, 0.404);
             this._addRearPowerCords(group, 2.11);
@@ -1558,8 +1604,8 @@ export class CabinetAssetFactory {
                 this._registerUnitLeds(pendingLeds, slot.leds, slot.y, slot.z, idx * 29);
             });
         } else {
-            // COMPUTE SERVER RACKS:
-            // Even-numbered SRV racks are 100% pure Compute/GPU Blade racks (NO front switches at all).
+            // HESAPLAMA (COMPUTE) SUNUCU KABİNETLERİ:
+            // Çift numaralı SRV kabinetleri %100 saf Compute/GPU Blade kabinidir (ön switch içermez).
             // Odd-numbered SRV racks have 1x 1U ToR Leaf Switch + 1U Brush Bar at the very top, then pure servers below.
             let nextY = 2.1;
             if (!isPureComputeRack) {
@@ -1570,7 +1616,7 @@ export class CabinetAssetFactory {
                 nextY = 1.88;
             }
 
-            // Pure 1U / 2U / 4U Compute & GPU Blade Server Stack (NO switch faceplates, NO front patch loops)
+            // Saf 1U / 2U / 4U Compute & GPU Blade Sunucu Yığını (Switch ön yüzü veya ön patch kablosu yok)
             const serverLayout = isPureComputeRack
                 ? ['4U', '2U', '1U', '1U', '4U', '2U', '1U', '1U', '2U']
                 : ['2U', '1U', '1U', '4U', '2U', '1U', '1U', '2U'];
@@ -1600,7 +1646,7 @@ export class CabinetAssetFactory {
             }
         }
 
-        // 4. Front & Rear Doors + Header Nameplate + Top Beacon
+        // 4. Ön & Arka Kapılar + Üst İsimlik Tabelası + Tavan Durum Işığı (Beacon)
         const badgeTex = createHeaderBadgeTexture(
             code,
             badgeLabel ?? roleMeta.label,
@@ -1617,7 +1663,7 @@ export class CabinetAssetFactory {
         beacon.position.set(0, 2.33, 0.53);
         group.add(beacon);
 
-        // Front Door: Clear glass on Switch racks, crisp high-airflow hex mesh on Server/Storage racks
+        // Ön Kapı: Switch kabinlerinde şeffaf cam, Sunucu/Depolama kabinlerinde yüksek hava akışlı altıgen delikli mesh kapı
         this._addDoorFrame(group, 0.525);
         if (type === 'switch') {
             const glassDoor = new THREE.Mesh(this.geos.doorMeshFront, this.mats.glassCenter);
@@ -1632,7 +1678,7 @@ export class CabinetAssetFactory {
         frontLatch.position.set(0.402, 1.12, 0.545);
         group.add(frontLatch);
 
-        // Rear Split Perforated Doors (Hot Aisle side)
+        // Arka Çift Kanatlı Delikli Kapılar (Sıcak Koridor tarafı)
         this._addDoorFrame(group, -0.525);
         const rearL = new THREE.Mesh(this.geos.doorMeshSplit, this.mats.perfDoorRear);
         rearL.position.set(-0.192, 1.13, -0.525);
@@ -1642,7 +1688,7 @@ export class CabinetAssetFactory {
         rearLatch.position.set(0.02, 1.12, -0.545);
         group.add(rearL, rearR, rearLatch);
 
-        // Invisible simplified raycast hit box for effortless inspection clicking
+        // Tıklama (Raycast) seçimi için görünmez basitleştirilmiş çarpışma/seçim kutusu
         const hitBox = new THREE.Mesh(this.geos.hitBox, this.hitBoxMat);
         hitBox.position.y = 1.14;
         hitBox.userData.inspect = inspectMeta ?? this._buildInspectMeta(type, code, podName, isPureComputeRack);
@@ -1653,6 +1699,7 @@ export class CabinetAssetFactory {
         return group;
     }
 
+    /** Kabinet ön veya arka cam/mesh kapı çerçevesini ekler. */
     _addDoorFrame(group, z) {
         const stileL = new THREE.Mesh(this.geos.doorStile, this.mats.doorFrame);
         stileL.position.set(-0.402, 1.13, z);
@@ -1665,6 +1712,7 @@ export class CabinetAssetFactory {
         group.add(stileL, stileR, railTop, railBot);
     }
 
+    /** Belirtilen U yüksekliğine (`y`) sunucu/switch/storage modülü yerleştirir. */
     _addHardwareUnit(group, geo, mat, y, withRearData = false) {
         const mats = [
             this.mats.chassisMetal,
@@ -1686,12 +1734,14 @@ export class CabinetAssetFactory {
         }
     }
 
+    /** Kablo geçişini gizleyen 1U fırça panelini yerleştirir. */
     _addBrushManager(group, y) {
         const bar = new THREE.Mesh(this.geos.brushBar1U, this.mats.brush1U);
         bar.position.set(0, y, 0.405);
         group.add(bar);
     }
 
+    /** Ön portlara takılı renkli patch/fiber kablo demetlerini ve bağlantı LED'lerini ekler. */
     _addPatchBundle(group, bundle, y, pendingLeds, ledZ, { poeMode = false } = {}) {
         if (bundle.bootsGeo) {
             const boots = new THREE.Mesh(bundle.bootsGeo, this.mats.bootBlack);
@@ -1735,6 +1785,7 @@ export class CabinetAssetFactory {
         }
     }
 
+    /** Ünite arkasına çift yedekli (A/B) güç kablolarını ekler. */
     _addRearPowerCords(group, y) {
         const cordA = new THREE.Mesh(this.geos.rearCordA, this.mats.powerCordRed);
         cordA.position.y = y;
@@ -1743,6 +1794,7 @@ export class CabinetAssetFactory {
         group.add(cordA, cordB);
     }
 
+    /** Bir cihaz üzerindeki LED yerel koordinatlarını dünya listesine (`pendingLeds`) kaydeder. */
     _registerUnitLeds(pendingLeds, localLeds, unitY, ledZ, baseSeed) {
         localLeds.forEach((led, idx) => {
             pendingLeds.push({
@@ -1755,6 +1807,7 @@ export class CabinetAssetFactory {
         });
     }
 
+    /** Kabinete tıklandığında Inspector kartında gösterilecek teknik metadata (`userData.inspect`) üretir. */
     _buildInspectMeta(type, code, podName, isPureComputeRack = false) {
         if (type === 'switch') {
             return {
@@ -1804,6 +1857,10 @@ export class CabinetAssetFactory {
      * as createCabinet(), collapsed into ~38 InstancedMesh draw calls + 1 atlas badge mesh.
      *
      * spec: { type, code, podName, x, y = 0.18, z, rotY = 0, showLeftSide, showRightSide, profile = 'standard' }
+     */
+    /**
+     * Beyaz Alandaki onlarca 42U kabineti `THREE.InstancedMesh` ile tek seferde GPU'ya gönderir.
+     * Her parça (şasi, kapı, PDU, sunucular, kablolar, tabelalar) ayrı instanced batch olarak çizilir.
      */
     createInstancedCabinetBatch(specs, { parent, inspectables = [], castUnitShadows = true } = {}) {
         const batchGroup = new THREE.Group();
@@ -1935,7 +1992,7 @@ export class CabinetAssetFactory {
                         : 'HESAPLAMA SUNUCU'
                     : baseMeta.label;
 
-            // 1. Frame & Plinths
+            // 1. Kabinet Çerçevesi ve Alt Kaide (Instanced Batch)
             pushInst(this.geos.topBottomPlate, this.mats.frame, 0, 0.035, 0, { castShadow: true, receiveShadow: true });
             pushInst(this.geos.topBottomPlate, this.mats.frame, 0, 2.24, 0, { castShadow: true });
             for (const px of [-0.42, 0.42]) {
@@ -1953,7 +2010,7 @@ export class CabinetAssetFactory {
                 pushInst(this.geos.sidePanel, this.mats.sidePanel, 0.445, 1.14, 0, { castShadow: true });
             }
 
-            // 2. Top Chimneys & Overhead Drops
+            // 2. Üst Kablo Bacaları ve Tavan İniş Boruları
             pushInst(this.geos.chimney, this.mats.rail, 0, 2.29, 0.26);
             pushInst(this.geos.chimney, this.mats.rail, 0, 2.29, -0.26);
 
@@ -1978,7 +2035,7 @@ export class CabinetAssetFactory {
                 pushInst(this.geos.powerWhipRight, this.mats.powerCordBlue, 0, 0, 0);
             }
 
-            // 3. Rear PDUs & Vertical Finger Ducts
+            // 3. Arka PDU Şeritleri ve Dikey Kablo Tarakları
             pushInst(this.geos.pduBar, this.mats.pduA, -0.36, 1.14, -0.38);
             pushInst(this.geos.pduBar, this.mats.pduB, 0.36, 1.14, -0.38);
             pushInst(this.geos.rearDataTrunk, this.mats.fiberAqua, -0.32, 1.14, -0.34);
@@ -2006,7 +2063,7 @@ export class CabinetAssetFactory {
                 );
             }
 
-            // 4. Hardware Stack + Port-Aligned Cabling + LED registration
+            // 4. Donanım Yığını + Port Hizalı Kablolama + LED Kayıtları
             const cabLeds = [];
             let serverNodeCount = 0;
 
@@ -2097,7 +2154,7 @@ export class CabinetAssetFactory {
                 }
             }
 
-            // 5. Doors (with Perimeter Frames) & Beacon
+            // 5. Çerçeveli Kapılar ve Üst Durum Işığı (Beacon)
             pushInst(this.geos.beaconStrip, baseMeta.beacon, 0, 2.33, 0.53);
 
             for (const dz of [0.525, -0.525]) {
@@ -2117,7 +2174,7 @@ export class CabinetAssetFactory {
             pushInst(this.geos.doorMeshSplit, this.mats.perfDoorRear, 0.192, 1.13, -0.525);
             pushInst(this.geos.latch, this.mats.rail, 0.02, 1.12, -0.545);
 
-            // Transform cabinet LEDs into batch space
+            // Kabinet LED koordinatlarını toplu batch uzayına dönüştür
             cabLeds.forEach((led) => {
                 _localPos.set(led.x, led.y, led.z);
                 _localPos.applyMatrix4(_rackMat);
@@ -2167,7 +2224,7 @@ export class CabinetAssetFactory {
             bGeo.applyMatrix4(_worldMat);
             badgeGeos.push(bGeo);
 
-            // Raycast hit proxy (tiny metadata handle; cheap & clean)
+            // Tıklama seçimi (Raycast) için hafif görünmez kutu ve teknik bilgi kaydı
             const hitBox = new THREE.Mesh(this.geos.hitBox, this.hitBoxMat);
             hitBox.position.set(spec.x, baseY + 1.14, spec.z);
             hitBox.rotation.y = rotY;
@@ -2180,7 +2237,7 @@ export class CabinetAssetFactory {
             hitBoxes.push(hitBox);
         });
 
-        // Emit one InstancedMesh per unique geometry+material bucket
+        // Her benzersiz geometri+materyal çifti için tek bir InstancedMesh oluştur (Draw-call optimizasyonu)
         buckets.forEach((b) => {
             const inst = new THREE.InstancedMesh(b.geo, b.mat, b.matrices.length);
             inst.castShadow = b.castShadow;
@@ -2193,7 +2250,7 @@ export class CabinetAssetFactory {
             batchGroup.add(inst);
         });
 
-        // Emit 1 merged nameplate atlas mesh
+        // Tüm kabin üst isimlikleri için tek bir birleştirilmiş (merged) atlas mesh üret
         if (badgeGeos.length > 0) {
             const atlasTex = new THREE.CanvasTexture(atlasCanvas);
             atlasTex.colorSpace = THREE.SRGBColorSpace;
@@ -2254,7 +2311,7 @@ export class CabinetAssetFactory {
             return noop;
         }
 
-        // Crisp micro-LED matching real RJ45/SFP+ port indicator windows & NVMe caddy LEDs
+        // Gerçek RJ45/SFP+ port ve NVMe disk yuvası göstergelerine uyan mikro LED geometrisi
         const ledGeo = new THREE.BoxGeometry(0.0085, 0.0052, 0.007);
         const ledMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
         const inst = new THREE.InstancedMesh(ledGeo, ledMat, total);
@@ -2320,7 +2377,7 @@ export class CabinetAssetFactory {
                     inst.setColorAt(i, _ledColor.setHex(evalLedHex(elapsed, def.seed, def.role)));
                 }
             } else {
-                // Round-robin budget slice for 30,000+ LED hyperscale halls (<0.3ms/frame)
+                // 30.000+ LED'li büyük salonlarda <0.3ms/kare bütçesi için sıralı (round-robin) parça güncellemesi
                 const end = Math.min(total, cursor + chunkSize);
                 for (let i = cursor; i < end; i++) {
                     const def = localLedDefs[i];

@@ -1,4 +1,14 @@
-// Procedural Spatial & Interactive Web Audio Engine (Zero external audio files)
+/**
+ * Prosedürel Mekânsal & Etkileşimli Web Audio Motoru
+ * (Procedural Spatial & Interactive Web Audio Engine — Zero external audio files)
+ *
+ * - Harici ses dosyası (.mp3/.wav) kullanmadan Web Audio API osilatörleri ve pembe gürültü
+ *   (pink noise) filtreleriyle sunucu fanı, trafo uğultusu, su pompası ve rüzgâr seslerini üretir.
+ * - Varsayılan olarak sessiz (`muted = true`) başlar; kullanıcı ses butonuna tıklayınca açılır.
+ * - Bağlantılı Dosyalar:
+ *   · `src/js/main.js` — Ses aç/kapat butonları, her karede `audio.update(...)` ve tıklamada `playInspectCue()`.
+ *   · `src/js/blueprint.js` — `zoneKey` bilgisiyle kameranın bulunduğu odaya göre kanal miksajı.
+ */
 
 export function createDataCenterAudio() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -20,21 +30,25 @@ export function createDataCenterAudio() {
   let unlocked = false;
   let disposed = false;
 
-  // Zone channel GainNodes + LFO wind modulation
+  // Bölge bazlı ses kazanç düğümleri (GainNodes) ve dış rüzgar LFO modülasyonu
   const ch = {};
   const stopNodes = [];
 
-  // Track door states so opening cues fire cleanly without startup spam
+  // Açılışta gereksiz ses patlaması olmaması için kapı durumlarını takip et
   let prevDoorStates = null;
   const doorCooldowns = [];
 
+  /**
+   * 4 saniyelik yumuşak pembe gürültü (Pink Noise) ses tamponu üretir.
+   * Sunucu fanı, klima hava akışı, rüzgâr ve kapı kayma efektlerinin temel kaynağıdır.
+   */
   function buildPinkNoiseBuffer(audioCtx) {
     const sampleRate = audioCtx.sampleRate;
     const length = Math.floor(sampleRate * 4.0);
     const buffer = audioCtx.createBuffer(1, length, sampleRate);
     const data = buffer.getChannelData(0);
 
-    // Paul Kellet's warm 7-tap pink noise filter
+    // Paul Kellet'in 7 kademeli sıcak pembe gürültü (pink noise) filtresi
     let b0 = 0;
     let b1 = 0;
     let b2 = 0;
@@ -57,6 +71,10 @@ export function createDataCenterAudio() {
     return buffer;
   }
 
+  /**
+   * Web Audio düğüm grafiğini (AudioContext + GainNode + BiquadFilter + Oscillator) kurar.
+   * Her oda ve dış saha için ayrı ses kanalı (`ch.server`, `ch.power`, `ch.mech` vb.) oluşturur.
+   */
   function initGraph() {
     if (ctx || disposed) return;
     try {
@@ -80,7 +98,7 @@ export function createDataCenterAudio() {
       return src;
     };
 
-    // 1. Server Hall: Server fan array air-rush + CRAH plenum low airflow
+    // 1. Sunucu Salonu: Sunucu fan dizisi hava akışı + CRAH plenum düşük frekanslı hava sesi
     const srvSrc = makeLoopNoise();
     const srvBand = ctx.createBiquadFilter();
     srvBand.type = 'bandpass';
@@ -96,7 +114,7 @@ export function createDataCenterAudio() {
     srvPlenumSrc.connect(srvLow).connect(ch.server);
     ch.server.connect(masterGain);
 
-    // 2. Power & UPS Room: Warm 50Hz / 100Hz / 150Hz inverter hum + cabinet fan airflow
+    // 2. Güç & UPS Odası: 50Hz / 100Hz / 150Hz inverter uğultusu + kabin fanı hava akışı
     const pwrOsc50 = ctx.createOscillator();
     pwrOsc50.type = 'sine';
     pwrOsc50.frequency.value = 50;
@@ -127,7 +145,7 @@ export function createDataCenterAudio() {
     pwrOsc100.start();
     stopNodes.push(pwrOsc50, pwrOsc100);
 
-    // 3. Mechanical / Cooling Room: Chilled-water pipe rush + 44Hz/88Hz VFD pump hum
+    // 3. Mekanik / Soğutma Odası: Soğutma suyu boru akışı + 44Hz/88Hz VFD pompa uğultusu
     const mechWaterSrc = makeLoopNoise();
     const mechWaterBand = ctx.createBiquadFilter();
     mechWaterBand.type = 'bandpass';
@@ -154,7 +172,7 @@ export function createDataCenterAudio() {
     pumpOsc88.start();
     stopNodes.push(pumpOsc44, pumpOsc88);
 
-    // 4. Security & Hardware Staging: Subtle HVAC & X-Ray conveyor electronic whisper
+    // 4. Güvenlik & Donanım Hazırlık: Hafif HVAC havalandırma & X-Ray konveyör elektronik sesi
     const stgSrc = makeLoopNoise();
     const stgLow = ctx.createBiquadFilter();
     stgLow.type = 'lowpass';
@@ -164,7 +182,7 @@ export function createDataCenterAudio() {
     stgSrc.connect(stgLow).connect(ch.staging);
     ch.staging.connect(masterGain);
 
-    // 5. Lobby & NOC: Quiet acoustically damped room ventilation
+    // 5. Lobi & NOC: Akustik yalıtımlı sessiz oda havalandırması
     const quietSrc = makeLoopNoise();
     const quietLow = ctx.createBiquadFilter();
     quietLow.type = 'lowpass';
@@ -174,7 +192,7 @@ export function createDataCenterAudio() {
     quietSrc.connect(quietLow).connect(ch.quiet);
     ch.quiet.connect(masterGain);
 
-    // 6. Outdoor Ambient Breeze (gentle LFO modulated air)
+    // 6. Dış Ortam Esintisi (LFO ile yumuşakça dalgalanan açık hava rüzgarı)
     const outSrc = makeLoopNoise();
     const outLow = ctx.createBiquadFilter();
     outLow.type = 'lowpass';
@@ -192,7 +210,7 @@ export function createDataCenterAudio() {
     outLfo.start();
     stopNodes.push(outLfo);
 
-    // 7. Outdoor Chiller Fan Yard (low airy fan rush near North yard)
+    // 7. Dış Chiller Fan Sahası (Kuzey bahçesine yaklaşınca artan fan hava sesi)
     const chYardSrc = makeLoopNoise();
     const chYardBand = ctx.createBiquadFilter();
     chYardBand.type = 'bandpass';
@@ -203,7 +221,7 @@ export function createDataCenterAudio() {
     chYardSrc.connect(chYardBand).connect(ch.chillerYard);
     ch.chillerYard.connect(masterGain);
 
-    // 8. Outdoor Generator & Transformer Yard (60Hz/120Hz hum near East yard)
+    // 8. Dış Jeneratör & Trafo Sahası (Doğu sahasında 60Hz/120Hz trafo/jeneratör uğultusu)
     const genOsc = ctx.createOscillator();
     genOsc.type = 'sawtooth';
     genOsc.frequency.value = 58;
@@ -220,6 +238,10 @@ export function createDataCenterAudio() {
     stopNodes.push(genOsc);
   }
 
+  /**
+   * Tarayıcı güvenlik politikası gereği gerçek kullanıcı tıklaması sonrası AudioContext'i başlatır.
+   * `src/js/main.js` içindeki ses aç/kapat düğmesi tarafından tetiklenir.
+   */
   function unlock(onReady) {
     if (disposed) return;
     if (!ctx) initGraph();
@@ -241,6 +263,7 @@ export function createDataCenterAudio() {
     }
   }
 
+  /** Sesi yumuşak geçişle (`setTargetAtTime`) açar veya kapatır (`src/js/main.js`). */
   function setMuted(nextMuted) {
     muted = Boolean(nextMuted);
     if (!muted && !unlocked) {
@@ -251,11 +274,15 @@ export function createDataCenterAudio() {
     }
   }
 
+  /**
+   * Otomatik cam kapılar veya biyometrik güvenlik kapsülleri açılırken kısa pnömatik kayma
+   * ve (güvenlik kapsülüyse) biyometrik onay bip sesi üretir.
+   */
   function playDoorTransition(isCapsule = false) {
     if (!ctx || !unlocked || muted || ctx.state !== 'running') return;
     const now = ctx.currentTime;
 
-    // Subtle pneumatic glass-slide whoosh
+    // Yumuşak pnömatik cam kapı kayma sesi (whoosh)
     if (pinkBuffer) {
       const src = ctx.createBufferSource();
       src.buffer = pinkBuffer;
@@ -272,7 +299,7 @@ export function createDataCenterAudio() {
       src.start(now, Math.random() * 1.5, 0.24);
     }
 
-    // Two-tone biometric verified chime for Mantrap / Security Capsules
+    // Mantrap / Güvenlik Kapsülü için çift tonlu biyometrik onay bip sesi
     if (isCapsule) {
       for (const [delay, freq] of [
         [0.01, 784],
@@ -292,6 +319,10 @@ export function createDataCenterAudio() {
     }
   }
 
+  /**
+   * Kullanıcı 3D sahnede bir ekipmana/kabine tıkladığında kısa ince onay sesi çalar.
+   * `src/js/main.js -> showInspector()` tarafından çağrılır.
+   */
   function playInspectCue() {
     if (!ctx || !unlocked || muted || ctx.state !== 'running') return;
     const now = ctx.currentTime;
@@ -308,15 +339,19 @@ export function createDataCenterAudio() {
     osc.stop(now + 0.09);
   }
 
+  /**
+   * Kameranın 3D konumuna, yüksekliğine ve açık kapılara göre oda ses seviyelerini
+   * gerçek zamanlı miksler (`src/js/main.js -> tick()` döngüsünden her kare çağrılır).
+   */
   function update(dt, { camX, camY, camZ, zoneKey, doors }) {
     if (!ctx || !unlocked || muted || ctx.state !== 'running') return;
     const now = ctx.currentTime;
     const inside = zoneKey !== null && camY < 5.2;
 
-    // Height attenuation factor when zoomed high in Orbit / Flyover
+    // Orbit / kuşbakışı görünümünde yükseklik arttıkça ortam sesini azaltma katsayısı
     const altAtten = camY > 6 ? Math.max(0.28, 1 - (camY - 6) / 36) : 1.0;
 
-    // Smooth target gains per room
+    // Oda başına yumuşak hedef ses kazancı geçişi (lerp)
     const tServer = inside && zoneKey === 'server' ? 0.34 : inside && zoneKey === 'noc' ? 0.05 : 0.0;
     const tPower = inside && zoneKey === 'power' ? 0.28 : 0.0;
     const tMech = inside && zoneKey === 'mech' ? 0.3 : 0.0;
@@ -324,7 +359,7 @@ export function createDataCenterAudio() {
     const tQuiet = inside && (zoneKey === 'lobby' || zoneKey === 'noc') ? 0.12 : 0.0;
     const tOutdoor = inside ? 0.015 : 0.18 * altAtten;
 
-    // Proximity to exterior Chiller Yard (-3.5, -17.5) & Generator/Trafo Yard (21.5, -7.0)
+    // Dış Chiller Sahası (-3.5, -17.5) ve Jeneratör/Trafo Sahası (21.5, -7.0) yakınlık hesapları
     const distChiller = Math.hypot(camX + 3.5, camZ + 17.5);
     const distGen = Math.hypot(camX - 21.5, camZ + 7.0);
     const tChYard = inside ? 0.0 : Math.max(0, 1 - distChiller / 26) * 0.26 * altAtten;
@@ -340,7 +375,7 @@ export function createDataCenterAudio() {
     ch.chillerYard.gain.setTargetAtTime(tChYard, now, tau);
     ch.genYard.gain.setTargetAtTime(tGenYard, now, tau);
 
-    // Edge-trigger door / security capsule opening cues
+    // Kapı / güvenlik kapsülü açılma anında kenar tetiklemeli (edge-trigger) ses çal
     if (Array.isArray(doors)) {
       if (!prevDoorStates) {
         prevDoorStates = doors.map((d) => d.openAmount > 0.06);
@@ -370,13 +405,14 @@ export function createDataCenterAudio() {
     }
   }
 
+  /** Sayfa kapanırken tüm osilatörleri ve `AudioContext` kaynağını temizler (`beforeunload`). */
   function dispose() {
     disposed = true;
     stopNodes.forEach((n) => {
       try {
         n.stop();
       } catch {
-        // Ignore already-stopped nodes
+        // Zaten durmuş ses düğümlerini (AudioNode) yoksay
       }
     });
     stopNodes.length = 0;

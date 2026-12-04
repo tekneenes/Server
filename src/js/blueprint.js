@@ -1,3 +1,17 @@
+/**
+ * İnteraktif 2D Kat Krokisi & Bölge Tespit Modülü (2D Floorplan & Zone Detection)
+ *
+ * - Binadaki 6 ana odanın (Lobi, NOC, Soğutma, Sunucu, Güvenlik/Staging, Güç/UPS) 3D `(x, z)`
+ *   koordinat sınırlarını tutar.
+ * - Sağ üstteki mini harita (`#kroki-canvas`) üzerinde kullanıcının anlık konumunu + bakış açısını
+ *   çizer ve krokiye tıklandığında 3D kamerayı doğrudan o odaya ışınlar (`click-to-teleport`).
+ * - Bağlantılı Dosyalar:
+ *   · `src/js/main.js` — `getZoneKeyAt` ile oda culling & ses miksajı; `getZoneNameAt` ile üst başlık; `render` ile mini harita güncellemesi.
+ *   · `src/js/controls.js` — Krokiye tıklanınca `nav.teleportToPoint(wx, wz)` çağrılır.
+ *   · `src/js/audio.js` — `zoneKey` değerine göre oda bazlı ses seviyesi ayarlanır.
+ */
+
+// Bina içi ana oda sınırları (metre cinsinden X/Z koordinatları ve güvenli ışınlanma noktaları)
 const ROOMS = [
   { id: 'lobby', label: 'Giriş Lobisi', x1: -18, x2: -5, z1: 5, z2: 13, fill: '#1e293b', walkPos: [-11.5, 9.5] },
   { id: 'noc', label: 'Kontrol Merkezi (NOC)', x1: -18, x2: -7, z1: -5, z2: 5, fill: '#0c233a', walkPos: [-10.0, 0.0] },
@@ -7,6 +21,10 @@ const ROOMS = [
   { id: 'power', label: 'Güç & UPS Odası', x1: 9, x2: 18, z1: -13, z2: 13, fill: '#22211e', walkPos: [13.0, -3.5] },
 ];
 
+/**
+ * Verilen 3D `(x, z)` dünya koordinatının hangi iç mekân odasına denk geldiğini döndürür (`lobby`, `noc`, `mech`, `server`, `staging`, `power` veya `null`).
+ * `src/js/main.js` (oda görünürlük culling & ışık) ve `src/js/audio.js` tarafından kullanılır.
+ */
 export function getZoneKeyAt(x, z) {
   for (const r of ROOMS) {
     if (x >= r.x1 && x <= r.x2 && z >= r.z1 && z <= r.z2) {
@@ -16,6 +34,10 @@ export function getZoneKeyAt(x, z) {
   return null;
 }
 
+/**
+ * Kameranın bulunduğu konuma göre kullanıcıya gösterilecek okunaklı Türkçe bölge adını döndürür.
+ * `src/js/main.js` içinde sol üst HUD başlığı (`#current-zone-label`) bu fonksiyonla güncellenir.
+ */
 export function getZoneNameAt(x, z) {
   if (x >= -3.5 && x <= 2.8 && z >= -9.0 && z <= -6.8) return 'Soğuk Koridor A (Pod A)';
   if (x >= -3.5 && x <= 2.8 && z >= -2.0 && z <= 0.2) return 'Soğuk Koridor B (Pod B)';
@@ -31,12 +53,17 @@ export function getZoneNameAt(x, z) {
   return 'Dış Kampüs';
 }
 
+/**
+ * Sağ üstteki 2D Kat Krokisi (`<canvas id="kroki-canvas">`) denetleyicisini oluşturur.
+ * - Dünya koordinatlarını `(wx, wz)` ↔ 2D tuval piksellerine `(cx, cy)` dönüştürür.
+ * - Tuvale tıklandığında ilgili odaya veya dış sahaya `onTeleport` geri çağrısını tetikler (`main.js` → `controls.js`).
+ */
 export function createBlueprintController(canvas, onTeleport) {
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
 
-  // World bounds mapped to canvas
+  // 2D kroki tuvaline ölçeklenen 3D dünya sınırları (metre cinsinden)
   const minX = -24;
   const maxX = 27;
   const minZ = -22;
@@ -55,7 +82,7 @@ export function createBlueprintController(canvas, onTeleport) {
     const wx = toWorldX(cx);
     const wz = toWorldZ(cy);
 
-    // Snap into room safe point if clicked inside a room, else use exact world point
+    // Oda içine tıklandıysa güvenli merkez noktasına hizala; dış alandaysa tam tıklanan noktayı kullan
     for (const r of ROOMS) {
       if (wx >= r.x1 && wx <= r.x2 && wz >= r.z1 && wz <= r.z2) {
         onTeleport(r.walkPos[0], r.walkPos[1], r.id);
@@ -73,11 +100,15 @@ export function createBlueprintController(canvas, onTeleport) {
     onTeleport(wx, wz, 'campus');
   });
 
+  /**
+   * 2D Kat Krokisini her kamera hareketinde yeniden çizer: odalar, soğuk koridorlar,
+   * Chiller/Jeneratör dış alanları ve kullanıcının canlı konum + görüş konisi (FOV).
+   */
   function render(camX, camZ, yawRad) {
     ctx.fillStyle = '#0b111a';
     ctx.fillRect(0, 0, w, h);
 
-    // Draw exterior chiller & generator outlines
+    // Dış Chiller ve Dizel Jeneratör sahası dış hatlarını çiz
     ctx.fillStyle = '#132030';
     [-13.5, -8.5, -3.5].forEach((cx) => {
       ctx.fillRect(toCanvasX(cx - 1.2), toCanvasY(-20), toCanvasX(cx + 1.2) - toCanvasX(cx - 1.2), 18);
@@ -87,7 +118,7 @@ export function createBlueprintController(canvas, onTeleport) {
       ctx.fillRect(toCanvasX(22.2), toCanvasY(gz - 2.8), 14, toCanvasY(gz + 2.8) - toCanvasY(gz - 2.8));
     });
 
-    // Draw rooms
+    // Ana bina içindeki 6 odayı ve duvar sınırlarını çiz
     ROOMS.forEach((r) => {
       const rx = toCanvasX(r.x1);
       const ry = toCanvasY(r.z1);
@@ -107,7 +138,7 @@ export function createBlueprintController(canvas, onTeleport) {
       ctx.fillText(r.label.split(' ')[0], rx + 4, ry + 11);
     });
 
-    // Draw individual Cabinets per row (Switch = Cyan, Server = Emerald, Storage = Amber)
+    // Sunucu salonundaki 42U kabinet sıralarını çiz (Switch = Camgöbeği, Sunucu = Zümrüt, Storage = Kehribar)
     for (const rz of [-9.6, -6.2, -2.6, 0.8]) {
       const y1 = toCanvasY(rz - 0.5);
       const y2 = toCanvasY(rz + 0.5);
@@ -121,7 +152,7 @@ export function createBlueprintController(canvas, onTeleport) {
       }
     }
 
-    // Draw Edge & Core Network 3-rack group along South-East wall of Server Hall (x=8.15)
+    // Sunucu salonu güney-doğu duvarındaki 3'lü Edge & Core Network kabinet grubunu çiz (x=8.15)
     for (const [nz, nCol] of [
       [-0.1, '#38bdf8'],
       [1.0, '#f97316'],
@@ -131,7 +162,7 @@ export function createBlueprintController(canvas, onTeleport) {
       ctx.fillRect(toCanvasX(7.65), toCanvasY(nz - 0.44), Math.max(3, toCanvasX(8.65) - toCanvasX(7.65)), Math.max(3, toCanvasY(nz + 0.44) - toCanvasY(nz - 0.44)));
     }
 
-    // Draw NOC-IDF-01 Switch Cabinet & 4 NOC Operator Consoles
+    // NOC-IDF-01 switch kabini ve 4 operatör konsolunu çiz
     ctx.fillStyle = '#38bdf8';
     ctx.fillRect(toCanvasX(-8.8), toCanvasY(-4.85), Math.max(3, toCanvasX(-7.9) - toCanvasX(-8.8)), Math.max(3, toCanvasY(-3.85) - toCanvasY(-4.85)));
     ctx.fillStyle = '#64748b';
@@ -144,7 +175,7 @@ export function createBlueprintController(canvas, onTeleport) {
       ctx.fillRect(toCanvasX(cx - 0.45), toCanvasY(cz - 1.1), Math.max(2, toCanvasX(cx + 0.45) - toCanvasX(cx - 0.45)), Math.max(4, toCanvasY(cz + 1.1) - toCanvasY(cz - 1.1)));
     }
 
-    // Draw Security & Staging divider wall (x = 2.55, doorway z = 8..10.2) + SEC-NVR-01, TST-01, X-Ray & ESD Workbench
+    // Güvenlik & Staging bölme duvarını (x = 2.55) + SEC-NVR-01, TST-01, X-Ray ve ESD tezgahını çiz
     ctx.strokeStyle = '#475569';
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -183,7 +214,7 @@ export function createBlueprintController(canvas, onTeleport) {
       ctx.fillRect(toCanvasX(px - 0.4), toCanvasY(-9.9), 3, 4);
     }
 
-    // Draw Parking Lot, Vehicles, Nizamiye & South Campus Gates
+    // Otopark, park halindeki araçlar, Nizamiye ve güney kampüs kapılarını çiz
     ctx.fillStyle = '#18202c';
     ctx.fillRect(
       toCanvasX(-1),
@@ -202,17 +233,17 @@ export function createBlueprintController(canvas, onTeleport) {
       ctx.fillStyle = carColors[idx];
       ctx.fillRect(toCanvasX(cx - 0.85), toCanvasY(14.3), 7, 13);
     });
-    // Nizamiye & Parking Control Booth
+    // Nizamiye ve Otopark Kontrol Kulübesini çiz
     ctx.fillStyle = '#475569';
     ctx.fillRect(toCanvasX(-22.7), toCanvasY(19.2), 14, 9);
     ctx.fillRect(toCanvasX(12.6), toCanvasY(19.8), 8, 7);
-    // Sliding Vehicle Gate & Pedestrian Gate markers
+    // Kayar araç kapısı ve yaya protokol kapısı işaretçilerini çiz
     ctx.fillStyle = '#f59e0b';
     ctx.fillRect(toCanvasX(4.4), toCanvasY(22.8), toCanvasX(11.6) - toCanvasX(4.4), 2.5);
     ctx.fillStyle = '#38bdf8';
     ctx.fillRect(toCanvasX(-13.2), toCanvasY(22.8), toCanvasX(-7.8) - toCanvasX(-13.2), 2.5);
 
-    // Draw doorway markers (gaps)
+    // Odalar arası kapı geçiş boşluklarını işaretle
     ctx.fillStyle = '#22c55e';
     const doors = [
       [-11.5, 13],
@@ -229,7 +260,7 @@ export function createBlueprintController(canvas, onTeleport) {
       ctx.fillRect(toCanvasX(dx) - 2, toCanvasY(dz) - 2, 4, 4);
     });
 
-    // Player/Camera indicator & view cone
+    // Kamera / kullanıcı konum noktasını ve bakış açısı konisini çiz
     const px = Math.max(8, Math.min(w - 8, toCanvasX(camX)));
     const py = Math.max(8, Math.min(h - 8, toCanvasY(camZ)));
 
