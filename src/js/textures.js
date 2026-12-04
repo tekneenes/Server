@@ -1831,12 +1831,12 @@ export function createLobbyBrandSignTexture() {
 
   // Brand title & corporate subtitle
   ctx.fillStyle = '#f8fafc';
-  ctx.font = 'bold 54px sans-serif';
-  ctx.fillText('NEXA', 176, 100);
+  ctx.font = 'bold 42px sans-serif';
+  ctx.fillText('VERİ MERKEZİ', 176, 98);
 
   ctx.fillStyle = '#38bdf8';
-  ctx.font = 'bold 26px sans-serif';
-  ctx.fillText('DATA CENTER', 348, 98);
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText('TIER-III', 506, 96);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '600 18px monospace';
@@ -1861,7 +1861,7 @@ export function createLobbyDirectoryTexture() {
   ctx.fillRect(10, 10, 492, 42);
   ctx.fillStyle = '#38bdf8';
   ctx.font = 'bold 18px monospace';
-  ctx.fillText('NEXA · TESİS REHBERİ & ZİYARETÇİ BİLGİ', 22, 37);
+  ctx.fillText('TESİS REHBERİ & ZİYARETÇİ BİLGİ', 22, 37);
 
   const zones = [
     ['01  GENEL KONTROL (NOC)', 'KUZEY KAPI · KARTLI YETKİ', '#38bdf8'],
@@ -1920,12 +1920,14 @@ export function createEntranceMatTexture() {
   ctx.lineWidth = 2;
   ctx.strokeRect(128, 78, 256, 100);
 
+  ctx.textAlign = 'center';
   ctx.fillStyle = '#e2e8f0';
-  ctx.font = 'bold 34px sans-serif';
-  ctx.fillText('NEXA', 206, 124);
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText('VERİ MERKEZİ', 256, 122);
   ctx.fillStyle = '#38bdf8';
   ctx.font = 'bold 14px monospace';
-  ctx.fillText('VERİ MERKEZİ · HOŞ GELDİNİZ', 148, 156);
+  ctx.fillText('TIER-III · HOŞ GELDİNİZ', 256, 154);
+  ctx.textAlign = 'left';
 
   return finalizeTexture(canvas, { srgb: true });
 }
@@ -1946,7 +1948,7 @@ export function createReceptionMonitorTexture(variant = 0) {
   ctx.font = 'bold 11px monospace';
 
   if (variant === 0) {
-    ctx.fillText('NEXA · ZİYARETÇİ KAYIT & KART YETKİ', 12, 17);
+    ctx.fillText('ZİYARETÇİ KAYIT & KART YETKİ', 12, 17);
     const rows = [
       ['KART #408', 'ZİYARETÇİ ONAYLI', '#22c55e'],
       ['KART #409', 'BAKIM EKİBİ · POD A', '#38bdf8'],

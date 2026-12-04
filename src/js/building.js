@@ -608,7 +608,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   const facadeSign = new THREE.Mesh(
     sharedGeoPool.plane(5.8, 1.25),
     new THREE.MeshBasicMaterial({
-      map: createSignTexture('NEXA TIER-III VERİ MERKEZİ', '7/24 N+1 KRİTİK ALTYAPI', '#38bdf8'),
+      map: createSignTexture('VERİ MERKEZİ · TIER-III', '7/24 N+1 KRİTİK ALTYAPI', '#38bdf8'),
     })
   );
   facadeSign.position.set(-11.5, 4.35, 13.03);
@@ -1010,7 +1010,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   );
   frontApron.userData.inspect = {
     category: 'Karşılama & Kayıt',
-    name: 'NEXA Resepsiyon ve Güvenlik Bankosu',
+    name: 'Resepsiyon ve Güvenlik Bankosu',
     specs: 'Ziyaretçi ve teknisyenlerin kimlik kaydı burada yapılır; yalnızca yetkili oldukları odalar için süreli geçiş kartı verilir.',
   };
   inspectables.push(frontApron);

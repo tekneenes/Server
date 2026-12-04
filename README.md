@@ -1,4 +1,4 @@
-# NEXA Tier-III Veri Merkezi 3D — İnteraktif Mimari & Altyapı Deneyimi
+# Tier-III Veri Merkezi 3D — İnteraktif Mimari & Altyapı Deneyimi
 
 **Canlı Demo (GitHub Pages):** https://tekneenes.github.io/Server/
 

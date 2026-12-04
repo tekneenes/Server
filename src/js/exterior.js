@@ -806,7 +806,7 @@ function buildPedestrianCampusGate(materials, colliders, inspectables, animatedG
   canopyBand.position.set(centerX, 3.92, gateZ);
   gateGroup.add(canopyBand);
 
-  const signTex = createSignTexture('NEXA VERİ MERKEZİ', 'KAMPÜS YAYA & PROTOKOL GİRİŞİ', '#38bdf8');
+  const signTex = createSignTexture('VERİ MERKEZİ', 'KAMPÜS YAYA & PROTOKOL GİRİŞİ', '#38bdf8');
   const signMat = new THREE.MeshBasicMaterial({ map: signTex });
   const signFront = new THREE.Mesh(sharedGeoPool.plane(3.9, 0.44), signMat);
   signFront.position.set(centerX, 3.66, gateZ + 0.47);
