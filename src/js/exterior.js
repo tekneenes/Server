@@ -244,8 +244,8 @@ function createDieselGenerator(index, materials, inspectables) {
   // Inspection hit-proxy
   enclosure.userData.inspect = {
     category: 'Yedek Güç Ünitesi',
-    name: `Konteyner Tipi Dizel Jeneratör GEN-0${index}`,
-    specs: '2.5 MVA · 400V / 50Hz · 4000A Çıkış Şalteri (GCB) · 72 Saat Çift Cidar Yakıt Tankı · Otomatik Senkron',
+    name: `Dizel Jeneratör GEN-0${index} (2.5 MVA)`,
+    specs: 'Uzun süreli elektrik kesintisinde otomatik devreye girer; kendi yakıt tankıyla 72 saat boyunca tesisi tek başına çalıştırabilir.',
   };
   inspectables.push(enclosure);
 
@@ -452,9 +452,9 @@ function createChillerUnit(index, materials, inspectables, animatedFans) {
   );
   hitProxy.position.y = 1.15;
   hitProxy.userData.inspect = {
-    category: 'Dış Soğutma Grubu',
-    name: `Hava Soğutmalı V-Coil Chiller CH-0${index}`,
-    specs: '850 kW · Çift Vidalı Kompresör · 3× EC Aksiyel Fan · Gidiş 7°C / Dönüş 12°C · Free-Cooling',
+    category: 'Dış Soğutma Ünitesi',
+    name: `Chiller Soğutma Grubu CH-0${index} (850 kW)`,
+    specs: 'Sunucu salonu için 7°C soğuk su üretir; dış hava serinlediğinde kompresörü kapatıp doğal havayla enerji tasarrufu sağlar.',
   };
   group.add(hitProxy);
   inspectables.push(hitProxy);
@@ -763,9 +763,9 @@ function createTransformerUnit(index, materials, inspectables) {
   group.add(earthStrap);
 
   tank.userData.inspect = {
-    category: 'Orta Gerilim Trafo Merkezi',
+    category: 'Yüksek Gerilim Trafosu',
     name: `Güç Trafosu TR-0${index} (3150 kVA)`,
-    specs: '34.5 kV / 0.4 kV · Buchholz & Parafudr Korumalı · Genleşme Depolu · Direkt Güç & UPS Odası Beslemesi',
+    specs: 'Şehir şebekesinden gelen 34.5 kV yüksek gerilimi binanın kullanabileceği 400V seviyesine güvenli biçimde düşürür.',
   };
   inspectables.push(tank);
 
@@ -892,8 +892,8 @@ function buildPedestrianCampusGate(materials, colliders, inspectables, animatedG
   [canopy, leafA.children[0], leafB.children[0], bollard].forEach((mesh) => {
     mesh.userData.inspect = {
       category: 'Kampüs Güvenlik Girişi',
-      name: 'Otomatik Yaya & Protokol Kapısı (Açılır/Kapanır)',
-      specs: 'Yaklaşım Sensörlü Çift Kanatlı Sürgülü Cam Kapı · RFID + İnterkom (Aç/Kapat için Tıklayın)',
+      name: 'Otomatik Yaya Protokol Kapısı',
+      specs: 'Kart okuyuculu ve sensörlü çift kanatlı giriş kapısıdır. Yaklaşınca otomatik açılır; manuel açıp kapatmak için tıklayın.',
     };
     mesh.userData.gateToggle = pedGateObj;
     inspectables.push(mesh);
@@ -1084,8 +1084,8 @@ function buildParkingVehicleGate(materials, colliders, inspectables, animatedGat
   [gantry, gateHitProxy, motorBox].forEach((mesh) => {
     mesh.userData.inspect = {
       category: 'Kampüs Araç Girişi',
-      name: 'Motorlu Sürgülü Kampüs Kapısı',
-      specs: '7.1 m Çelik Sürgülü Kapı · Otomatik Yaklaşım Sensörlü (Aç/Kapat için Tıklayın)',
+      name: 'Motorlu Sürgülü Araç Kapısı',
+      specs: 'Yetkili araçların kontrollü geçişini sağlayan 7 metrelik çelik sürgülü kapıdır. Manuel açıp kapatmak için tıklayın.',
     };
     mesh.userData.gateToggle = slidingGateObj;
     inspectables.push(mesh);
@@ -1094,8 +1094,8 @@ function buildParkingVehicleGate(materials, colliders, inspectables, animatedGat
   [kioskBase, pBooth.children[1]].forEach((mesh) => {
     mesh.userData.inspect = {
       category: 'Otopark Geçiş Kontrolü',
-      name: 'HGS / RFID & Plaka Okuma (ANPR)',
-      specs: 'Otomatik Kapı Tetikleme · HGS/RFID Okuyucu + ANPR Kamera (Aç/Kapat için Tıklayın)',
+      name: 'Plaka Okuma & Kartlı Araç Noktası',
+      specs: 'Gelen araçların plakasını ve geçiş kartını otomatik okuyarak motorlu kapıyı açar. Kapıyı açıp kapatmak için tıklayın.',
     };
     mesh.userData.gateToggle = slidingGateObj;
     inspectables.push(mesh);
@@ -1267,9 +1267,9 @@ export function buildExteriorCity(
   gatehouse.add(ghBase, ghWalls, ghWindow, ghRoof, ghSign);
   exteriorGroup.add(gatehouse);
   ghWalls.userData.inspect = {
-    category: 'Dış Güvenlik Noktası',
-    name: 'Ana Nizamiye Güvenlik Merkezi',
-    specs: '7/24 Ziyaretçi Kayıt · Plaka & Kimlik Doğrulama · Acil Durum Koordinasyonu',
+    category: 'Dış Güvenlik',
+    name: 'Ana Nizamiye Güvenlik Kulübesi',
+    specs: 'Kampüse giren tüm araç ve yayaların ilk kimlik kontrolünün yapıldığı 7/24 görevli dış güvenlik noktasıdır.',
   };
   inspectables.push(ghWalls);
   addBoxCollider(colliders, -23.1, -18.5, 18.9, 22.3);
@@ -1407,9 +1407,9 @@ export function buildExteriorCity(
   addBoxCollider(colliders, 20.15, 21.15, -4.9, -3.5);
 
   syncBody.userData.inspect = {
-    category: 'Jeneratör Senkron & Dağıtım',
-    name: 'GEN-SYNC Paralelleme & Dış Güç Köprüsü',
-    specs: '2× 2.5 MVA Paralel Barası · Çift Devre XLPE Zırhlı Kablo Köprüsü → Güç & UPS Odası (ATS-01)',
+    category: 'Jeneratör Dağıtımı',
+    name: 'Jeneratör Senkronizasyon & Güç Köprüsü',
+    specs: 'İki jeneratörün ürettiği elektriği eşitleyerek zırhlı kablolar üzerinden doğrudan bina içi Güç Odası’na aktarır.',
   };
   inspectables.push(syncBody);
 
@@ -1596,9 +1596,9 @@ export function buildExteriorCity(
   );
   manifoldProxy.position.set(-8.5, 1.35, -14.2);
   manifoldProxy.userData.inspect = {
-    category: 'Dış Borulama & Vana İstasyonu',
-    name: 'Primer Chiller Çift Kademeli Kolektör Hattı',
-    specs: 'DN250 Gidiş (7°C) & Dönüş (12°C) İzoleli Hat · Kelebek Vanalar, Pislik Tutucu, Esnek Kompansatör & BMS Aktüatör',
+    category: 'Dış Soğutma Borulaması',
+    name: 'Chiller Soğuk Su Kolektör ve Vana Hattı',
+    specs: 'Dış soğutma ünitelerinden çıkan 7°C soğuk suyu yalıtımlı borularla bina içindeki Soğutma Odası’na ulaştırır.',
   };
   chillerYardGroup.add(manifoldProxy);
   inspectables.push(manifoldProxy);
@@ -1665,9 +1665,9 @@ export function buildExteriorCity(
     mmrExtGroup.add(pad, lid, ring, markerPost, mhSign, wallRiser, wallElbow, wallStub, band);
 
     lid.userData.inspect = {
-      category: 'Dış Telekom Altyapısı',
-      name: `${mh.code} · Yeraltı Fiber Girişi`,
-      specs: `${mh.sub} · Zırhlı Yeraltı HDPE Kanalı → Kuzey Duvarı Geçişi → MMR-ODF-01 Panosu`,
+      category: 'Yeraltı İnternet Girişi',
+      name: `${mh.code} · Yeraltı Fiber Menholü`,
+      specs: 'Tesise dışarıdan gelen yüksek hızlı yeraltı fiber kablolarının koruyucu borularla binaya girdiği yedekli erişim noktasıdır.',
     };
     inspectables.push(lid);
   });
@@ -1803,9 +1803,9 @@ export function buildExteriorCity(
   subGroup.add(rmuGroup);
   addBoxCollider(colliders, 11.9, 13.6, -20.4, -19.0);
   rmuBody.userData.inspect = {
-    category: 'Orta Gerilim Hücre (RMU)',
-    name: '34.5 kV SF6 Kesicili Giriş & Ölçü Hücresi',
-    specs: 'Çift Fiderli Ring Anahtarlama · Akım/Gerilim Trafoları · Uzaktan SCADA Açma-Kapama',
+    category: 'Orta Gerilim Kontrolü',
+    name: '34.5 kV Giriş & Koruma Hücresi (RMU)',
+    specs: 'Şebekeden gelen yüksek gerilimi ölçen, arıza anında hattı güvenle kesebilen uzaktan kumandalı elektrik giriş hücresidir.',
   };
   inspectables.push(rmuBody);
 
@@ -1841,9 +1841,9 @@ export function buildExteriorCity(
   );
   pylonHitProxy.position.set(12.75, 5.2, -22.5);
   pylonHitProxy.userData.inspect = {
-    category: 'Şebeke İletim Altyapısı',
-    name: '34.5 kV Kampüs Trafo İniş Pilonu',
-    specs: 'Galvaniz Kafes Çelik Direk · Çift Devre Askı İzolatörü · Yıldırım Koruma Teli & OG Portal Bağlantısı',
+    category: 'Enerji İletimi',
+    name: '34.5 kV Kampüs Enerji Direği',
+    specs: 'Ana şebekeden gelen yüksek gerilim hatlarını kampüs içindeki trafo merkezine güvenle indiren çelik iletim direğidir.',
   };
   subGroup.add(pylonHitProxy);
   inspectables.push(pylonHitProxy);
@@ -1882,9 +1882,9 @@ export function buildExteriorCity(
     );
     gProxy.position.set(gx, 7.8, -38.8);
     gProxy.userData.inspect = {
-      category: 'Ana Şebeke İletim Hattı',
-      name: gIdx === 0 ? '154 / 34.5 kV Şebeke Dağıtım Pilonu (Ana Hat)' : '154 kV Şehir İletim Koridor Direği',
-      specs: '16.4 m Çift Devre Kafes Çelik Pilon · Porselen Askı İzolatörler · Yol Üstü Havai Hat Geçişi',
+      category: 'Şehir Enerji Hattı',
+      name: gIdx === 0 ? 'Ana Şebeke Dağıtım Direği' : 'Yüksek Gerilim İletim Direği',
+      specs: 'Bölgeye ve veri merkezine yüksek gerilim enerjisini çift devre hâlinde taşıyan ana iletim direğidir.',
     };
     subGroup.add(gProxy);
     inspectables.push(gProxy);
@@ -2129,9 +2129,9 @@ export function buildExteriorCity(
     hitProxy.position.set(cp.x, 2.0, cp.z);
     hitProxy.rotation.y = cp.rotY;
     hitProxy.userData.inspect = {
-      category: 'Dış Çevre Güvenliği',
+      category: 'Çevre Güvenliği',
       name: cp.label,
-      specs: '3.9 m Çelik Direk · Termal IR Bullet + 360° PTZ Dome · Hareket Analizli PoE Fiber Kamera',
+      specs: 'Gece görüşlü sabit ve 360° dönebilen kameralarla kampüs sınırını 7/24 izleyen akıllı güvenlik direğidir.',
     };
     inspectables.push(hitProxy);
     exteriorGroup.add(hitProxy);

@@ -1758,43 +1758,43 @@ export class CabinetAssetFactory {
     _buildInspectMeta(type, code, podName, isPureComputeRack = false) {
         if (type === 'switch') {
             return {
-                category: 'Ağ & Switch Kabini (Spine / Leaf)',
-                name: `${code} (${podName} · Ağ Omurgası)`,
-                specs: '400GbE Spine (6 Line Card) + 48P-25G Leaf Switch & Patch Paneller · Yoğun OM4/OS2/Cat6A Kablolama',
+                category: 'Ana Ağ Kabini',
+                name: `${code} (${podName})`,
+                specs: 'Tüm sunucu kabinlerini yüksek hızlı fiber hatlarla birbirine ve dış internete bağlayan merkez ağ kabinidir.',
             };
         }
         if (type === 'storage') {
             return {
-                category: 'Depolama & SAN Kabini',
-                name: `${code} (${podName} · NVMe All-Flash)`,
-                specs: '1.2 PB NVMe Kapasite · 36P-100G FC SAN Switch + 4×4U Disk Rafı · Çift Besleme A+B',
+                category: 'Veri Depolama Kabini',
+                name: `${code} (${podName})`,
+                specs: 'Milyonlarca dosya ve veritabanını çok hızlı SSD disklerde yedekli olarak saklayan depolama kabinidir.',
             };
         }
         if (type === 'security') {
             return {
-                category: 'Fiziksel Güvenlik & NVR Kabini',
-                name: `${code} (${podName} · Erişim Kontrol)`,
-                specs: 'PoE++ CCTV Switch (Cat6A) + Biyometrik Erişim Sunucuları + 3×4U 4K NVR Depolama',
+                category: 'Güvenlik & Kamera Kabini',
+                name: `${code} (${podName})`,
+                specs: 'Kampüsteki tüm güvenlik kameralarının, kartlı geçişlerin ve X-Ray kayıtlarının saklandığı özel kabindir.',
             };
         }
         if (type === 'staging') {
             return {
-                category: 'Test & Burn-In Kurulum Kabini',
-                name: `${code} (Staging · Sunucu Ön Hazırlık)`,
-                specs: '1U Test Switch + 1U/2U Hesaplama & 4U GPU Blade Düğümleri · PXE & Termal Test',
+                category: 'Ön Test Kabini',
+                name: `${code} (Donanım Hazırlık)`,
+                specs: 'Yeni sunucular canlı salona alınmadan önce burada güç, sıcaklık ve performans testlerinden geçirilir.',
             };
         }
         if (isPureComputeRack) {
             return {
-                category: '42U Saf Hesaplama & GPU Blade Kabini',
-                name: `${code} (${podName} · EoR Topoloji)`,
-                specs: '2× 4U GPU/Blade Şasi + 1U/2U NVMe Hesaplama Sunucuları · Arka Çift SFP28 & PDU A+B',
+                category: '42U Sunucu & GPU Kabini',
+                name: `${code} (${podName})`,
+                specs: 'Yüksek işlem gücü gerektiren uygulamalar ve yapay zekâ yükleri için çift elektrik beslemeli sunucu kabinidir.',
             };
         }
         return {
-            category: '42U Hesaplama Sunucu Kabini',
+            category: '42U Sunucu Kabini',
             name: `${code} (${podName})`,
-            specs: '1× 48P-25G ToR Switch + 4U Blade & 1U/2U NVMe Sunucular · Yük: 18.4 kW · Giriş: 20.4°C',
+            specs: 'Web siteleri, bulut uygulamaları ve servislerin 7/24 çalıştığı çift güç ve çift fiber bağlantılı sunucu kabinidir.',
         };
     }
 
@@ -2173,8 +2173,7 @@ export class CabinetAssetFactory {
             hitBox.rotation.y = rotY;
             const meta = this._buildInspectMeta(type, code, podName, isPureComputeRack);
             if (type === 'server' && serverNodeCount > 0) {
-                meta.specs = `${serverNodeCount} Fiziksel Düğüm (4U 4-Node Blade & 1U NVMe) · ${isPureComputeRack ? 'EoR Topoloji' : 'ToR 25G Switch'
-                    } · Çift Besleme A+B`;
+                meta.specs = `İçinde ${serverNodeCount} adet fiziksel sunucu barındırır; çift elektrik ve çift fiber bağlantıyla 7/24 kesintisiz çalışır.`;
             }
             hitBox.userData.inspect = meta;
             inspectables.push(hitBox);

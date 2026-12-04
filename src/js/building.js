@@ -315,9 +315,9 @@ function createDualSecurityCapsules({
   const hitProxy = new THREE.Mesh(sharedGeoPool.box(2.36, 2.88, 1.12), materials.invisibleHitMat);
   hitProxy.position.set(0, 1.44, 0);
   hitProxy.userData.inspect = {
-    category: 'Yüksek Güvenlik Mantrap',
-    name: 'İkili Tartımlı Biyometrik Güvenlik Kapsülü',
-    specs: 'Tek Kişilik Silindirik Portal · Yük Hücreli (Load-Cell) Ağırlık Farkı Tespiti · Piggybacking Engelleyici · Kilitli Çift Kavisli Kapak',
+    category: 'Yüksek Güvenlik Kapsülü',
+    name: 'Tartımlı Biyometrik Güvenlik Kapsülü',
+    specs: 'İçeri aynı anda yalnızca bir kişi alır; zemin terazisi giriş-çıkış ağırlığını ölçerek izinsiz cihaz çıkarılmasını engeller.',
   };
   group.add(hitProxy);
   inspectables.push(hitProxy);
@@ -473,8 +473,8 @@ function createCracUnit(index, materials, inspectables, bodyMat = materials.crac
 
   mainBox.userData.inspect = {
     category: 'Hassas Klima Ünitesi',
-    name: `CRAH-0${index} Yükseltilmiş Döşeme Soğutucu`,
-    specs: '180 kW Soğutma · Çift EC Fan %68 Devir · Üfleme 18.5°C / Dönüş 31.4°C',
+    name: `CRAH-0${index} Sunucu Salonu Kliması`,
+    specs: '18.5°C soğuk havayı yükseltilmiş döşeme altına üfleyerek sunucuların ön yüzünü 7/24 serin tutar.',
   };
   inspectables.push(mainBox);
   crac.userData.panelMat = frontPanelMat;
@@ -1009,9 +1009,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     recPhone
   );
   frontApron.userData.inspect = {
-    category: 'Karşılama & Ziyaretçi Kaydı',
-    name: 'NEXA Karşılama ve Güvenlik Bankosu',
-    specs: 'Çift Operatör Konsolu · RFID Ziyaretçi Kart Kodlayıcı · Turnike Uzaktan Kontrol',
+    category: 'Karşılama & Kayıt',
+    name: 'NEXA Resepsiyon ve Güvenlik Bankosu',
+    specs: 'Ziyaretçi ve teknisyenlerin kimlik kaydı burada yapılır; yalnızca yetkili oldukları odalar için süreli geçiş kartı verilir.',
   };
   inspectables.push(frontApron);
   dcGroup.add(desk);
@@ -1107,9 +1107,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   tableStand.position.set(0.2, 0.52, -0.08);
   coffeeTable.add(tShelf, tTop, tGlass, brochure1, brochure2, tableStand);
   tTop.userData.inspect = {
-    category: 'Ziyaretçi Bekleme Alanı',
-    name: 'Misafir Bekleme Grubu (2 Koltuk & Sehpa)',
-    specs: 'Ziyaretçi Karşılama Oturma Alanı · Güvenlik Bilgilendirme Broşürleri',
+    category: 'Bekleme Alanı',
+    name: 'Ziyaretçi Bekleme Grubu',
+    specs: 'Kimlik doğrulaması ve refakatçi onayı bekleyen misafirler için ayrılmış lobi dinlenme alanıdır.',
   };
   inspectables.push(tTop);
 
@@ -1272,9 +1272,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   }
 
   wallFrame.userData.inspect = {
-    category: 'Genel Kontrol Merkezi (NOC)',
-    name: '4-Panelli Micro-LED Komuta Duvarı',
-    specs: 'PUE: 1.23 · Aktif Yük: 1.42 MW · 24 Kabin + NOC-IDF-01 · CCTV & VESDA Aktif',
+    category: 'Kontrol Merkezi (NOC)',
+    name: '7/24 Dev Komuta ve İzleme Duvarı',
+    specs: 'Binanın elektrik tüketimini (1.42 MW), verimliliğini (PUE 1.23), sıcaklıkları ve tüm güvenlik kameralarını canlı gösterir.',
   };
   inspectables.push(wallFrame);
   dcGroup.add(videoWallGroup);
@@ -1710,9 +1710,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     addCollider(colliders, cx - 0.58, cx + 1.06, cz - 1.25, cz + 1.25);
 
     table.userData.inspect = {
-      category: 'NOC Operatör Konsolu',
-      name: `Operatör İstasyonu OP-0${idx + 1}`,
-      specs: '3× 27" Monitör · Çift SFF İş İstasyonu · Mekanik Klavye & VoIP · Cat6a/Fiber Uplink',
+      category: 'Operatör Masası',
+      name: `NOC Operatör İstasyonu OP-0${idx + 1}`,
+      specs: 'Operatörlerin 3 monitörle ağ trafiğini, elektrik/soğutma alarmlarını ve kameraları 7/24 takip ettiği çalışma masasıdır.',
     };
     inspectables.push(table);
   });
@@ -1855,9 +1855,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   addCollider(colliders, -14.95, -11.25, -4.88, -4.05);
 
   nocLocker.userData.inspect = {
-    category: 'NOC Arşiv & Donanım',
-    name: 'NOC Yedek Parça ve Dokümantasyon Dolapları',
-    specs: 'Yedek SFP+ Transceiverlar · Fiber Patch Kablolar · Acil Müdahale Kılavuzları',
+    category: 'Arşiv & Ekipman',
+    name: 'NOC Yedek Parça ve Plan Dolapları',
+    specs: 'Acil durum planları, vardiya dokümanları ve yedek fiber bağlantı parçalarının kilitli olarak saklandığı dolaplardır.',
   };
   inspectables.push(nocLocker);
 
@@ -2358,9 +2358,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   const mmrHitProxy = new THREE.Mesh(sharedGeoPool.box(1.08, 2.24, 0.48), materials.invisibleHitMat);
   mmrHitProxy.position.set(0, 1.14, 0);
   mmrHitProxy.userData.inspect = {
-    category: 'Telekom & Meet-Me Girişi',
-    name: 'MMR-ODF-01 Fiber Omurga Panosu',
-    specs: 'ISP-A (Sarı OS2 · 144 Core) + ISP-B (Turkuaz · 144 Core) · Kilitli Çelik ODF Kapak · Yeraltı Menhol Girişi',
+    category: 'Ana İnternet Girişi',
+    name: 'MMR-ODF-01 Çift Fiber Giriş Panosu',
+    specs: 'Dışarıdan iki ayrı yeraltı hattıyla gelen sarı ve turkuaz fiber internet kablolarının binaya güvenli giriş yaptığı panodur.',
   };
   inspectables.push(mmrHitProxy);
 
@@ -2485,9 +2485,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
 
     if (i === 0) {
       cylBody.userData.inspect = {
-        category: 'Yangın Söndürme Sistemi',
-        name: 'FM-200 / Novec 1230 Gazlı Söndürme Bataryası',
-        specs: '3× 120L 42 Bar Silindir · VESDA Erken Algılama · 10 Sn Otomatik Boşaltma',
+        category: 'Yangın Söndürme',
+        name: 'Novec 1230 Gazlı Söndürme Tüpleri',
+        specs: 'Yangın anında su yerine elektrik iletmeyen temiz gaz püskürterek sunuculara zarar vermeden alevi saniyeler içinde söndürür.',
       };
       inspectables.push(cylBody);
     }
@@ -2515,9 +2515,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   );
   firePanel.position.set(0.76, 1.48, 1.55);
   firePanel.userData.inspect = {
-    category: 'Yangın Kontrol Paneli',
-    name: 'VESDA & FM-200 Otomatik Söndürme Paneli',
-    specs: 'Çift Çapraz Bölge Algılama · 30 Sn Ön İkaz · Manuel Boşaltma Kilidi Hazır',
+    category: 'Yangın Kontrolü',
+    name: 'Otomatik Yangın Algılama & Söndürme Paneli',
+    specs: 'En küçük dumanı erken aşamada algılar; 30 saniye sesli uyarının ardından otomatik gazlı söndürmeyi başlatır.',
   };
   inspectables.push(firePanel);
   fireGroup.add(firePanel);
@@ -2771,9 +2771,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   xray.add(xMonStand, xMonKnuckle, xMonPivot);
 
   xTunnel.userData.inspect = {
-    category: 'Fiziksel Güvenlik Tarama',
-    name: 'X-Ray Donanım & Çanta Tarayıcı',
-    specs: '140 kV Çift Enerjili · Sunucu Salonu Öncesi Donanım & Taşıma Güvenliği',
+    category: 'Güvenlik Taraması',
+    name: 'X-Ray Çanta ve Donanım Tarayıcı',
+    specs: 'Sunucu salonuna sokulacak tüm çantalar, el aletleri ve yedek parçalar güvenlik amacıyla buradan geçirilerek taranır.',
   };
   inspectables.push(xTunnel);
   dcGroup.add(xray);
@@ -2998,9 +2998,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     benchChair
   );
   bTop.userData.inspect = {
-    category: 'Donanım Test & Hazırlık',
-    name: 'ESD Burn-In & Ön Kurulum Tezgahı',
-    specs: 'Antistatik ESD Mat · KVM Tanılama · 8-Port PDU · TST-01 & Sunucu Salonu Fiber Bağlantısı',
+    category: 'Donanım Hazırlık',
+    name: 'Statik Korumalı Ön Test Masası',
+    specs: 'Yeni sunucular canlı sisteme alınmadan önce statik elektrik korumalı bu tezgâhta kontrol edilip yazılımları güncellenir.',
   };
   inspectables.push(bTop);
   dcGroup.add(bench);
@@ -3094,9 +3094,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     }
   }
   logRack.userData.inspect = {
-    category: 'Lojistik & Yedek Parça',
-    name: 'Yedek Sunucu & Optik Kablo Rafı',
-    specs: 'Yedek 2U Sunucu Kasaları · Hot-Swap PSU/Fan Modülleri · OM4/OS2 Fiber Makaraları',
+    category: 'Lojistik & Stok',
+    name: 'Yedek Sunucu ve Kablo Rafı',
+    specs: 'Arıza anında hızlı değişim yapılabilmesi için yedek sunucu parçaları, güç üniteleri ve fiber kablolar burada hazır tutulur.',
   };
   inspectables.push(logRack);
   dcGroup.add(logRack);
@@ -3211,8 +3211,8 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   );
   extBody.userData.inspect = {
     category: 'Yangın Güvenliği',
-    name: 'Duvar Tipi CO2 Yangın Söndürücü (5 KG)',
-    specs: 'Elektrik & Sunucu Yangınları (B/E Sınıfı) · Basınç Göstergesi Normal · Duvar Askılı',
+    name: 'CO₂ Yangın Söndürücü (5 kg)',
+    specs: 'Elektrikli ve hassas bilgisayar ekipmanlarında güvenli ilk müdahale için kullanılan kalıntısız yangın tüpüdür.',
   };
   inspectables.push(extBody);
   dcGroup.add(extGroup);
@@ -3433,7 +3433,7 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     body.userData.inspect = {
       category: 'Kesintisiz Güç Kaynağı',
       name: `Modüler UPS-0${idx + 1} (500 kVA)`,
-      specs: 'Çift Çevrim Online · Giriş 400V AC / Akü 480V DC · Verim %96.8 · N+1 Yedeklilik',
+      specs: 'Elektrik dalgalanmalarını süzerek sunuculara temiz güç verir; 3 üniteden biri bakıma alınsa bile diğer ikisi yükü taşır.',
     };
     inspectables.push(body);
   });
@@ -3480,9 +3480,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     dcGroup.add(swgGrp);
 
     swg.userData.inspect = {
-      category: 'Alçak Gerilim Dağıtım & ATS',
+      category: 'Elektrik Dağıtım & Transfer',
       name: `${sd.code} (${sd.role})`,
-      specs: '400V AC / 2500A Ana Bara · Motorlu Şalter · Otomatik Jeneratör Transferi',
+      specs: 'Şehir elektriği kesildiğinde yükü otomatik olarak dizel jeneratörlere aktarır ve binaya güvenli güç dağıtır.',
     };
     inspectables.push(swg);
   });
@@ -3709,9 +3709,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     batGroup.add(dcTrayRun, dcCableRed, dcCableBlk);
 
     bmsCab.userData.inspect = {
-      category: 'Enerji Depolama',
-      name: `Lityum-İyon Akü Grubu ${bankName}`,
-      specs: '4× Modüler Raf · 480V DC Bara · 15 Dk Tam Yük Otonomi · BMS Aktif',
+      category: 'Yedek Akü Grubu',
+      name: `Lityum-İyon Akü Koridoru ${bankName}`,
+      specs: 'Elektrik kesildiği anda jeneratörler devreye girene kadar yaklaşık 15 dakika boyunca tüm tesisi kesintisiz besler.',
     };
     inspectables.push(bmsCab);
     dcGroup.add(batGroup);
@@ -3797,8 +3797,8 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   pduCab.add(pduBody, pduFront, pduDropSpur, pduSpurCableA, pduSpurCableB, pduRiserA, pduRiserB);
   pduBody.userData.inspect = {
     category: 'Güç Dağıtım Ünitesi',
-    name: 'PDU-KRİTİK İzolasyon Trafosu',
-    specs: '400V / 230V K-13 Harmonik Filtreli · A+B Çift Besleme İzleme',
+    name: 'Kritik Güç Dağıtım Trafosu (PDU)',
+    specs: 'Elektriği filtreleyip dengeleyerek sunucu salonundaki kabinlere çift hat hâlinde güvenli biçimde dağıtır.',
   };
   inspectables.push(pduBody);
   dcGroup.add(pduCab);
@@ -3895,9 +3895,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
       cleanFireDepot.add(cyl, shoulder, strap, valve, gauge, gaugeFace, flexHose);
       if (rowX === -0.18 && cz === 0.0) {
         cyl.userData.inspect = {
-          category: 'Merkezi Gazlı Yangın Söndürme',
-          name: 'Novec 1230 / FM-200 Merkezi Söndürme Deposu (N+1)',
-          specs: '6× 140L 42 Bar İletken Olmayan Gaz · 5 Zon Seçici Vana Kolektörü · Güç/NOC/Lobi/Staging & Sunucu Yedek Hattı',
+          category: 'Merkezi Yangın Söndürme',
+          name: 'Novec 1230 Merkezi Gaz Deposu',
+          specs: '6 adet yüksek basınçlı temiz gaz tüpü, yangın algılandığında yalnızca ilgili odaya iletken olmayan gaz basarak alevi söndürür.',
         };
         inspectables.push(cyl);
       }
@@ -4054,9 +4054,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   bufRetRiser.position.set(0.25, 2.9, 0.2);
   bufGrp.add(bufVessel, bufDome, bufVent, bufSupRiser, bufRetRiser);
   bufVessel.userData.inspect = {
-    category: 'Termal Kütle & Depolama',
-    name: 'Termal Tampon Tankı (BUFFER-01 · 3000 L)',
-    specs: 'İzoleli Çelik Gövde · Elektrik Kesintisinde 12 Dk Termal Ride-Through Kapasitesi',
+    category: 'Soğuk Su Rezervi',
+    name: '3000 L Soğutma Tampon Tankı',
+    specs: 'Elektrik kesintisinde jeneratör devreye girene kadar yaklaşık 12 dakika boyunca içerideki soğutma suyunu yedekler.',
   };
   inspectables.push(bufVessel);
   dcGroup.add(bufGrp);
@@ -4122,9 +4122,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   phePrimTap.position.set(-0.25, 1.18, -0.42);
   pheGrp.add(pheBase, phePlateF, phePlateR, pheSupOut, pheRetIn, phePrimTap);
   phePlateF.userData.inspect = {
-    category: 'Isı Transferi & Free-Cooling',
-    name: 'Plakalı Eşanjör (PHE-01 · 2.4 MW)',
-    specs: '316L Paslanmaz Plaka Paketi · Chiller Primer/Sekonder Devre İzolasyonu & Economizer',
+    category: 'Isı Transferi',
+    name: 'Plakalı Isı Eşanjörü (2.4 MW)',
+    specs: 'Dışarıdaki soğutma ünitelerinden gelen soğukluğu içerideki temiz su devresine güvenle aktaran ısı değiştiricidir.',
   };
   inspectables.push(phePlateF);
   dcGroup.add(pheGrp);
@@ -4234,8 +4234,8 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
 
     volute.userData.inspect = {
       category: 'Soğutma Pompası',
-      name: `Chilled-Water VFD Pompa P-0${idx + 1}`,
-      specs: 'Frekans Kontrollü · Pislik Tutucu + Çekvalf + Kelebek Vana · Debi 42 L/sn · 4.2 Bar',
+      name: `Soğutma Suyu Pompası P-0${idx + 1}`,
+      specs: 'Soğutulmuş suyu sunucu salonundaki hassas klimalara taşır; 3 pompa birbirini yedekleyerek kesintisiz dolaşım sağlar.',
     };
     inspectables.push(volute);
   });
@@ -4269,9 +4269,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   }
   vfdGrp.add(vfdBody, vfdFace, vfdTray, vfdSpur, vfdRiser);
   vfdBody.userData.inspect = {
-    category: 'Pompa Otomasyonu',
-    name: 'VFD Pompa Sürücü & Soğutma BMS Panosu',
-    specs: '3× Frekans İnvertörü · ΔP Basınç Kontrollü · N+1 Otomatik Rotasyon',
+    category: 'Akıllı Pompa Kontrolü',
+    name: 'Pompa Hız Kontrol & Otomasyon Panosu',
+    specs: 'Soğutma ihtiyacına göre pompa devrini otomatik ayarlayarak enerji tasarrufu sağlar ve pompaları sırayla çalıştırır.',
   };
   inspectables.push(vfdBody);
   dcGroup.add(vfdGrp);
@@ -4462,9 +4462,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   );
   manifoldProxy.position.set(-14.9, 4.32, -5.81);
   manifoldProxy.userData.inspect = {
-    category: 'Çok Bölgeli Yangın Dağıtımı',
-    name: 'Novec 1230 Yön Seçici Vana Kolektörü (5 Zon)',
-    specs: 'Zon 1: Soğutma · Zon 2: NOC · Zon 3: Lobi · Zon 4: Güvenlik & Staging · Zon 5: Güç & UPS · Sunucu Salonu Çekvalfli N+1 Yedek',
+    category: 'Yangın Gaz Dağıtımı',
+    name: '5 Bölgeli Seçici Vana Kolektörü',
+    specs: 'Duman algılandığında temiz söndürme gazını diğer odaları etkilemeden yalnızca yangın çıkan bölüme yönlendirir.',
   };
   firePipeGroup.add(manifoldProxy);
   inspectables.push(manifoldProxy);
@@ -4523,9 +4523,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   tieActuator.position.set(8.3, 4.42, -10.08);
   firePipeGroup.add(checkTieValve, tieActuator);
   checkTieValve.userData.inspect = {
-    category: 'N+1 Yedek Söndürme Bağlantısı',
-    name: 'Sunucu Salonu Çekvalfli Yedek Giriş Vanası',
-    specs: 'Sunucu Salonu 3×120L FM-200 Hattı Bağımsızdır · Boşalma Halinde Merkezi 6×140L Depodan N+1 Takviye Sağlar',
+    category: 'Yedek Söndürme Hattı',
+    name: 'Sunucu Salonu Yedek Gaz Bağlantısı',
+    specs: 'Sunucu salonunun kendi gaz tüpleri boşalsa bile merkezi depodan otomatik ikinci gaz takviyesi sağlayan güvenlik vanasıdır.',
   };
   inspectables.push(checkTieValve);
 
@@ -4639,9 +4639,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
   );
   emHitProxy.position.set(0, 1.25, 0);
   emHitProxy.userData.inspect = {
-    category: 'Yangın & Acil Tahliye',
-    name: 'Acil Çıkış Kapısı (Doğu Cephe · Panik Barlı)',
-    specs: 'EN 1125 Panik Barlı Çift Kanatlı Yangın Kapısı · Akü Destekli Işıklı Çıkış Tabelası · Yaklaşınca Otomatik Açılır',
+    category: 'Acil Tahliye',
+    name: 'Panik Barlı Acil Çıkış Kapısı',
+    specs: 'Acil durumlarda tek itişle dışarı açılan yangın dayanımlı tahliye kapısı; elektrik kesilse bile tabelası ışıklı kalır.',
   };
   emExitGrp.add(emHitProxy);
   inspectables.push(emHitProxy);
@@ -4951,9 +4951,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     ahuGrp.add(supplyStub);
 
     body.userData.inspect = {
-      category: 'Genel Havalandırma (HVAC)',
+      category: 'Çatı Havalandırma',
       name: `Taze Hava Klima Santrali AHU-0${idx + 1}`,
-      specs: '28.000 m³/saat · HEPA H13 Filtrasyon · Pozitif Basınçlandırma & Isı Geri Kazanım',
+      specs: 'Dışarıdan aldığı havayı ince filtrelerden geçirerek bina içine temiz, tozsuz ve dengeli basınçta taze hava sağlar.',
     };
     inspectables.push(body);
     roofTopProps.add(ahuGrp);
@@ -5067,9 +5067,9 @@ export function buildDataCenter(scene, materials, colliders, inspectables, doors
     mastGrp.add(eseSphere, spire, redWarningBeacon, beaconArm, cuStrap, mastSign);
 
     poleLower.userData.inspect = {
-      category: 'Yıldırımdan Korunma (Paratoner)',
-      name: `Aktif ESE Paratoner Direği PT-0${mIdx + 1}`,
-      specs: 'IEC 62305 Seviye I · 45 m Koruma Yarıçapı · Bakır Faraday Çatı Ağı · <2 Ω Topraklama',
+      category: 'Yıldırım Koruması',
+      name: `Aktif Paratoner Direği PT-0${mIdx + 1}`,
+      specs: 'Fırtınalı havalarda yıldırım enerjisini bakır çatı ağı üzerinden güvenle toprağa aktararak tüm hassas cihazları korur.',
     };
     inspectables.push(poleLower);
     roofTopProps.add(mastGrp);
